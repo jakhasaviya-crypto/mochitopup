@@ -1,229 +1,1514 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MochiTopup ♡</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,sans-serif;background:linear-gradient(155deg,#fff5f8,#f3e8ff) fixed;color:#4a2538}
-main{max-width:520px;margin:auto;padding:14px}
-.card{background:#fff;border:2px solid #f9a8d4;border-radius:20px;padding:14px;margin-bottom:12px}
-h1{font-size:22px;color:#db2777;text-align:center}
-h2{font-size:16px;margin:0 0 8px}
-input,select,button{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:14px;border:1.5px solid #f9a8d4;margin:4px 0;background:#fff;color:inherit}
-button{background:#ec4899;color:#fff;font-weight:700;border:0}
-button.soft{background:#fce7f3;color:#be185d}
-button:disabled{opacity:.5}
-#chat{max-height:50vh;overflow-y:auto}
-.msg{background:#fce7f3;border-radius:14px;padding:8px 12px;margin:6px 40px 6px 0;overflow-wrap:anywhere}
-.msg.me{background:#f3e8ff;margin:6px 0 6px 40px}
-.msg img{display:block;max-width:100%;border-radius:10px;margin-top:6px}
-.hide{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MochiTopup ♡ ร้านเติมเกมคิวท์พาสเทล</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & BUILT-IN RESPONSIVE STYLES (NO EXTERNAL CSS NEEDED)
+       ===================================================================== */
+    :root {
+      --bg-grad: linear-gradient(155deg, #fff5f8 0%, #fde8f0 48%, #f3e8ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --soft-bg: #fff8fb;
+      --border-col: #f9a8d4;
+      --text-main: #4a2538;
+      --text-muted: #8b5a72;
+      --accent: #ec4899;
+      --accent-dark: #db2777;
+      --accent-grad: linear-gradient(135deg, #ec4899 0%, #fb7185 100%);
+      --chip-bg: #fce7f3;
+      --chip-text: #be185d;
+      --input-bg: #ffffff;
+      --shadow: 0 12px 28px rgba(236, 72, 153, 0.14);
+    }
+
+    body.dark-kuromi {
+      --bg-grad: linear-gradient(155deg, #16111c 0%, #24162b 52%, #191324 100%);
+      --card-bg: rgba(34, 23, 43, 0.95);
+      --soft-bg: #2c1d38;
+      --border-col: #9d4edd;
+      --text-main: #fdf2f8;
+      --text-muted: #d8b4fe;
+      --accent: #f472b6;
+      --accent-dark: #ec4899;
+      --accent-grad: linear-gradient(135deg, #db2777 0%, #9333ea 100%);
+      --chip-bg: #3b244b;
+      --chip-text: #f9a8d4;
+      --input-bg: #1e1427;
+      --shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Prompt', 'Mali', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       2. WELCOME SCREEN OVERLAY & CUTE ANIMATIONS
+       ===================================================================== */
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at top, #ffe4ef 0%, #fbcfe8 48%, #e9d5ff 100%);
+      text-align: center;
+    }
+
+    body.dark-kuromi #welcomeScreen {
+      background: radial-gradient(circle at top, #3b1d4a 0%, #21122b 55%, #120d18 100%);
+    }
+
+    .welcome-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 3px solid var(--border-col);
+      border-radius: 30px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .mascot-bubble {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      overflow: hidden;
+      animation: floatBob 2.4s ease-in-out infinite;
+    }
+
+    .mascot-bubble img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .welcome-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .welcome-sub {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.28);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-soft {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border: 1.5px solid var(--border-col);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-soft:hover {
+      transform: translateY(-1px);
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: 24px;
+      font-size: 20px;
+      pointer-events: none;
+      z-index: 120;
+      animation: riseHeart 1.3s ease-out forwards;
+    }
+
+    @keyframes riseHeart {
+      0% { opacity: 1; transform: translateY(0) scale(0.85); }
+      100% { opacity: 0; transform: translateY(-130px) scale(1.35); }
+    }
+
+    /* =====================================================================
+       3. MAIN LAYOUT, HEADER, TABS, CARDS & GRIDS
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 2px solid var(--border-col);
+      border-radius: 22px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent-dark);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hero-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-col);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-banner {
+      height: 112px;
+      background: linear-gradient(120deg, #f9a8d4 0%, #fbcfe8 50%, #ddd6fe 100%);
+      position: relative;
+    }
+
+    body.dark-kuromi .hero-banner {
+      background: linear-gradient(120deg, #701a75 0%, #4c1d95 55%, #831843 100%);
+    }
+
+    .hero-body {
+      padding: 0 18px 20px;
+      text-align: center;
+    }
+
+    .hero-avatar {
+      width: 84px;
+      height: 84px;
+      margin: -42px auto 8px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 3.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border: 1px solid var(--border-col);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      margin: 2px 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .hero-desc {
+      margin: 0 auto 12px;
+      max-width: 600px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .social-chip {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border-col);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 600;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .main-tabs {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 2px solid var(--border-col);
+      border-radius: 18px;
+      padding: 11px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--border-col);
+      border-radius: 26px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 640px) {
+      .panel-card {
+        padding: 22px;
+      }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-input, .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1.8px solid var(--border-col);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .search-input {
+      border-radius: 999px;
+      max-width: 320px;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      background: var(--soft-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-col);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .catalog-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .game-card {
+      background: var(--soft-bg);
+      border: 2px solid var(--border-col);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--chip-bg);
+      border: 1.5px solid var(--border-col);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .game-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .status-ready {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .game-title {
+      margin: 6px 0 3px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .game-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-col);
+    }
+
+    .price-start {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    /* =====================================================================
+       4. GAME SLIP CHAT ROOM & PAYMENT / REVIEW / ORDER CARDS
+       ===================================================================== */
+    .slip-chat-box {
+      background: var(--card-bg);
+      border: 2.5px solid var(--accent);
+      border-radius: 26px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border-col);
+      border-radius: 18px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+
+    @media (min-width: 640px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .chat-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .chat-split {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+
+    .chat-thread-box {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border-col);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-messages {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg-row.me {
+      align-items: flex-end;
+    }
+
+    .msg-row.shop {
+      align-items: flex-start;
+    }
+
+    .msg-bubble {
+      max-width: 86%;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      word-break: break-word;
+    }
+
+    .msg-row.shop .msg-bubble {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border-col);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-row.me .msg-bubble {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bubble img {
+      display: block;
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+
+    .slip-uploader-box {
+      background: var(--soft-bg);
+      border: 1.5px dashed var(--border-col);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .payment-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .info-box {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border-col);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .review-bubble {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border-col);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    /* =====================================================================
+       5. MODALS & TOAST NOTIFICATION
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 2.5px solid var(--border-col);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    @media (min-width: 480px) {
+      .pkg-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .pkg-option {
+      background: var(--soft-bg);
+      color: var(--text-main);
+      border: 1.8px solid var(--border-col);
+      border-radius: 14px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pkg-option.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 540px) {
+      .form-row-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 130;
+      max-width: 340px;
+      background: var(--accent-grad);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast-banner.error {
+      background: #e11d48;
+    }
+  </style>
 </head>
 <body>
-<main>
-<h1>🎀 MochiTopup</h1>
+  <!-- =====================================================================
+       1. WELCOME SPLASH SCREEN (หน้าเปิดให้กด Welcome! ก่อนเข้าสู่ร้าน)
+       ===================================================================== -->
+  <div id="welcomeScreen">
+    <div class="welcome-box">
+      <div id="welcomeMascot" class="mascot-bubble">🎀</div>
+      <span class="badge-pill">Game Top-Up & Digital Shop</span>
+      <h1 id="welcomeStoreHeading" class="welcome-title">MochiTopup Store</h1>
+      <p id="welcomeSubtitleText" class="welcome-sub">
+        เติมเกมไม่ใช้รหัสผ่าน พร้อมห้องแชทส่งสลิปแยกตามเกมน่ารักๆ ♡
+      </p>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+        <button id="enterStoreBtn" type="button" class="btn-primary">Welcome! ♡</button>
+        <button id="welcomeSoundToggleBtn" type="button" class="btn-soft">🔊 เสียง: เปิด</button>
+      </div>
+    </div>
+  </div>
 
-<section id="shop" class="card">
-  <h2>🎮 สั่งเติมเกม</h2>
-  <select id="game"></select>
-  <select id="pkg"></select>
-  <input id="uid" placeholder="UID / OpenID" maxlength="100">
-  <p id="pay"></p>
-  <label>แนบสลิป<input id="slip" type="file" accept="image/jpeg,image/png,image/webp"></label>
-  <button id="order">ส่งออเดอร์และเปิดแชท ♡</button>
-</section>
+  <!-- =====================================================================
+       2. MAIN STOREFRONT CONTAINER
+       ===================================================================== -->
+  <div id="mainApp" class="container hidden">
+    <!-- แถบควบคุมด้านบน -->
+    <header class="topbar">
+      <div class="brand-mini">
+        <span>🌸</span>
+        <span id="topBarStoreName">MochiTopup</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundBtn" type="button" class="btn-soft">🔊 เสียง</button>
+        <button id="themeBtn" type="button" class="btn-soft">🖤 Dark Kuromi</button>
+      </div>
+    </header>
 
-<section class="card">
-  <h2 id="listTitle">💬 แชทของฉัน</h2>
-  <div id="list"></div>
-</section>
+    <!-- การ์ดโปรไฟล์ร้านและแบนเนอร์ -->
+    <section class="hero-card">
+      <div class="hero-banner"></div>
+      <div class="hero-body">
+        <div id="headerAvatar" class="hero-avatar">🎀</div>
+        <span class="badge-pill">♡ Official Top-Up Store • ร้านเติมเกมคิวท์ ♡</span>
+        <h2 id="heroStoreTitle" class="hero-title">MochiTopup Game Store</h2>
+        <p id="heroStoreDesc" class="hero-desc">
+          ยินดีต้อนรับสู่ร้านเติมเกมคิวท์พาสเทล เลือกเกม กรอก UID และเปิดห้องแชทส่งสลิปของเกมนั้นได้ทันทีค่ะ
+        </p></div>
+    </section>
 
-<section id="room" class="card hide">
-  <h2 id="roomTitle"></h2>
-  <select id="status" class="hide">
-    <option>รอตรวจสลิป</option><option>กำลังเติม</option><option>สำเร็จ</option><option>มีปัญหา</option>
-  </select>
-  <div id="chat"></div>
-  <input id="text" placeholder="พิมพ์ข้อความ..." maxlength="1000">
-  <button id="send">ส่ง 💌</button>
-  <label id="moreWrap">ส่งรูปเพิ่ม<input id="more" type="file" accept="image/jpeg,image/png,image/webp"></label>
-</section>
+    <form id="loginForm" class="panel-card hidden"><strong>🔐 เข้าสู่ระบบแอดมิน</strong><input id="admEmail" type="email" class="field-input" placeholder="อีเมล" style="margin:8px 0;"><input id="admPass" type="password" class="field-input" placeholder="รหัสผ่าน" style="margin-bottom:8px;"><button class="btn-primary">เข้าสู่ระบบ</button></form>
 
-<section id="login" class="card hide">
-  <h2>🔐 แอดมิน</h2>
-  <input id="email" type="email" placeholder="อีเมล">
-  <input id="pass" type="password" placeholder="รหัสผ่าน">
-  <button id="loginBtn">เข้าสู่ระบบ</button>
-</section>
-</main>
+    <!-- แท็บหลัก 4 เมนู -->
+    <nav class="main-tabs">
+      <button type="button" data-tab="shop" class="tab-btn active">🎮 เติมเกม & สินค้า</button>
+      <button type="button" data-tab="payment" class="tab-btn">💳 ช่องทางโอนเงิน</button>
+      <button type="button" data-tab="reviews" class="tab-btn">💌 รีวิวลูกค้า</button>
+      <button type="button" data-tab="orders" class="tab-btn">
+        🧾 ออเดอร์ (<span id="orderCountBadge">0</span>)
+      </button>
+    </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-// ===== กรอก 3 ค่านี้ =====
-const SUPABASE_URL = 'https://tmyexdkxmciqnemeikkh.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_SJqLCA9VOcSeqD_r9ITWJg_LNJNYdbo';
-const PAYMENT_TEXT = 'โอนเข้า: (ใส่ธนาคาร เลขบัญชี ชื่อบัญชี)';
-// ========================
+    <!-- ===================================================================
+         GAME SLIP CHAT ROOM (ห้องแชทส่งสลิปแยกตามเกมที่ลูกค้าเลือก)
+         =================================================================== -->
+    <section id="gameSlipChatSection" class="slip-chat-box hidden">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div id="slipRoomThumb" class="game-thumb">🎮</div>
+          <div>
+            <strong id="slipRoomTitle" style="font-size:15px; color:var(--accent-dark);">แชทส่งสลิปเกม</strong>
+            <span class="badge-pill" id="slipRoomOrderId" style="margin-left:6px;">#MT00000</span>
+            <div style="font-size:12px; color:var(--text-muted);">
+              อัปโหลดรูปสลิป แชทคุยในบิล หรือส่งสรุปบิลไป LINE / Facebook ได้เลยค่ะ
+            </div>
+          </div>
+        </div>
+        <button id="closeSlipRoomBtn" type="button" class="btn-soft">✕ ปิดห้องแชท</button>
+      </div>
 
-const $ = id => document.getElementById(id);
-const adminPage = location.hash === '#admin';
-let db, me, isAdmin = false, packages = [], orders = [], current = null, shown = '';
+      <select id="statusSelect" class="field-select hidden" style="margin-top:10px;"><option>รอตรวจสลิป</option><option>กำลังเติม</option><option>สำเร็จ</option><option>มีปัญหา</option></select>
 
-function check({ data, error }) { if (error) throw error; return data; }
-const fail = e => alert('ไม่สำเร็จ: ' + e.message);
+      <!-- สรุปรายละเอียดบิลเกม -->
+      <div class="summary-grid">
+        <div><small style="opacity:0.75;">เกม / สินค้า</small><br><strong id="sumGameTitle">-</strong></div>
+        <div><small style="opacity:0.75;">ยอดโอนชำระ</small><br><strong id="sumAmount" style="color:var(--accent-dark);">-</strong></div>
+        <div><small style="opacity:0.75;">เลข UID / OpenID / บัญชี</small><br><strong id="sumUid">-</strong></div>
+        <div><small style="opacity:0.75;">บัญชีรับโอนของร้าน</small><br><strong id="sumAccount">-</strong></div>
+      </div>
 
-function fillPackages() {
-  $('pkg').replaceChildren(...packages.filter(p => p.game === $('game').value)
-    .map(p => new Option(p.label + ' — ฿' + p.price, p.id)));
-}
+      <!-- ปุ่มจัดการบิล -->
+      <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px;">
+        <button id="copyBillBtn" type="button" class="btn-primary">📋 คัดลอกสรุปบิล</button>
+        <button id="downloadBillPngBtn" type="button" class="btn-soft">🖼️ ดาวน์โหลดการ์ด .png</button>
+        <button id="sendLineBtn" type="button" class="btn-soft">💬 ส่งไป LINE</button>
+        <button id="sendFbBtn" type="button" class="btn-soft">📘 ส่งไป Facebook</button>
+      </div>
 
-async function loadOrders() {
-  orders = check(await db.from('orders').select('*').order('id', { ascending: false }).limit(100));
-  $('list').replaceChildren(...orders.map(o => {
-    const b = document.createElement('button');
-    b.className = 'soft';
-    b.textContent = `#${o.id} ${o.game} ${o.label} • ${o.status}`;
-    b.onclick = () => openRoom(o.id).catch(fail);
-    return b;
-  }));
-  if (!orders.length) $('list').textContent = 'ยังไม่มีออเดอร์';
-}
+      <!-- แชทในบิลเกม + ช่องอัปโหลดสลิป -->
+      <div class="chat-split">
+        <div class="chat-thread-box">
+          <div id="slipChatMessages" class="chat-messages"></div>
+          <form id="slipChatForm" style="display:flex; gap:6px;">
+            <input id="slipChatTextInput" type="text" class="field-input" placeholder="พิมพ์ข้อความในแชทเกมนี้..." />
+            <button type="submit" class="btn-primary" style="padding:9px 14px; white-space:nowrap;">ส่ง 💌</button>
+          </form>
+        </div>
 
-async function openRoom(id) {
-  current = id; shown = '';
-  $('chat').replaceChildren();
-  $('room').classList.remove('hide');
-  await refreshRoom();
-  $('room').scrollIntoView();
-}
+        <div class="slip-uploader-box">
+          <strong style="font-size:13.5px; color:var(--accent-dark);">📸 แนบรูปสลิปโอนเงินในห้องแชทนี้</strong>
+          <p style="font-size:11.5px; color:var(--text-muted); margin:4px 0 10px;">
+            เลือกรูปสลิปเพื่อพรีวิวและบันทึกลงบิลให้ร้านตรวจสอบทันที
+          </p>
+          <input id="slipRoomFileInput" type="file" accept="image/*" class="field-input" style="margin-bottom:8px;" />
+          <div id="slipRoomPreviewWrap" class="hidden">
+            <img id="slipRoomPreviewImg" src="" alt="รูปสลิป" style="max-width:100%; max-height:150px; border-radius:12px; border:1.5px solid var(--border-col);" />
+            <div id="slipRoomFileName" style="font-size:11.5px; margin-top:4px; font-weight:700;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-async function refreshRoom() {
-  const id = current;
-  const o = orders.find(x => x.id === id);
-  if (!o) return;
-  $('roomTitle').textContent = `#${o.id} ${o.game} ${o.label} ฿${o.price} | UID: ${o.uid} | ${o.status}`;
-  if (document.activeElement !== $('status')) $('status').value = o.status;
-  const msgs = check(await db.from('messages').select('*').eq('order_id', id).order('id'));
-  const key = id + ':' + msgs.length;
-  if (key === shown) return;
-  const nodes = await Promise.all(msgs.map(async m => {
-    const d = document.createElement('div');
-    d.className = m.sender === me ? 'msg me' : 'msg';
-    d.textContent = m.body || '';
-    if (m.image_path) {
-      const img = document.createElement('img');
-      img.src = check(await db.storage.from('slips').createSignedUrl(m.image_path, 3600)).signedUrl;
-      img.alt = 'รูปสลิป';
-      d.append(img);
+    <!-- ===================================================================
+         TAB 1: เติมเกม & สินค้า
+         =================================================================== -->
+    <section id="tab-shop" class="panel-card">
+      <div class="toolbar">
+        <input id="searchGameInput" type="text" class="search-input" placeholder="🔍 ค้นหาเกม เช่น ROV, Roblox, Free Fire..." />
+        <div class="cat-pills">
+          <button type="button" data-cat="all" class="cat-pill active">ทั้งหมด</button>
+          <button type="button" data-cat="game" class="cat-pill">เติมเกม UID/โค้ด</button>
+          <button type="button" data-cat="app" class="cat-pill">แอปพรีเมียม</button>
+        </div>
+      </div>
+      <div id="catalogGrid" class="catalog-grid"></div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: ช่องทางโอนเงิน
+         =================================================================== -->
+    <section id="tab-payment" class="panel-card hidden">
+      <h3 style="margin:0 0 12px; font-size:17px;">💳 ช่องทางชำระเงินของทางร้าน</h3>
+      <div class="payment-grid">
+        <div>
+          <div class="info-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <small style="opacity:0.75;">บัญชีธนาคาร</small><br>
+                <strong id="payBankName">-</strong><br>
+                <span>ชื่อบัญชี: <strong id="payBankHolder">-</strong></span><br>
+                <span>เลขที่บัญชี: <strong id="payBankNo" style="color:var(--accent-dark);">-</strong></span>
+              </div>
+              <button id="copyBankBtn" type="button" class="btn-soft">คัดลอกเลขบัญชี</button>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <small style="opacity:0.75;">TrueMoney Wallet</small><br>
+                <span>ชื่อบัญชี: <strong id="payWalletName">-</strong></span><br>
+                <span>เบอร์วอลเล็ต: <strong id="payWalletNo" style="color:var(--accent-dark);">-</strong></span>
+              </div>
+              <button id="copyWalletBtn" type="button" class="btn-soft">คัดลอกเบอร์</button>
+            </div>
+          </div>
+
+          <div class="info-box" style="margin-bottom:0;">
+            <strong style="color:var(--accent-dark);">⚠️ ข้อควรระวังก่อนโอนเงิน</strong>
+            <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">
+              ตรวจสอบชื่อบัญชีและเลข UID / OpenID ให้ถูกต้องทุกครั้งก่อนกดโอน และแนบสลิปในห้องแชทของเกมนั้นๆ ค่ะ
+            </p>
+          </div>
+        </div>
+
+        <div class="slip-uploader-box">
+          <strong style="font-size:14px;">📱 QR Code รับโอนเงิน</strong>
+          <div id="qrDisplayBox" style="margin:10px auto; max-width:190px;">
+            <img id="customQrImg" src="" alt="QR Code" class="hidden" style="width:100%; border-radius:14px; border:2px solid var(--border-col);" />
+            <div id="defaultQrPlaceholder" style="background:var(--input-bg); border:2px dashed var(--border-col); border-radius:16px; padding:24px 12px; font-size:12px;">
+              🎀 QR พร้อมเพย์ / วอลเล็ต<br>ร้านยังไม่ได้ใส่รูป QR ค่ะ
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: รีวิวลูกค้า
+         =================================================================== -->
+    <section id="tab-reviews" class="panel-card hidden">
+      <h3 style="margin:0 0 12px; font-size:17px;">💌 รีวิวจากลูกค้า</h3>
+      <div class="info-box" style="text-align:center;">ระบบรีวิวกำลังจะเปิดเร็วๆ นี้ค่ะ ♡</div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: ออเดอร์ของฉัน
+         =================================================================== -->
+    <section id="tab-orders" class="panel-card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:17px;">🧾 ออเดอร์และแชท</h3>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+
+    <!-- แคนวาสซ่อนไว้สร้างการ์ดสรุปบิล .png -->
+    <canvas id="billCanvas" width="760" height="440" class="hidden"></canvas>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: เลือกแพ็กเกจเกม & เปิดห้องแชทส่งสลิปของเกมนั้น
+       ===================================================================== -->
+  <div id="orderModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div id="modalGameThumb" class="game-thumb">🎮</div>
+          <div>
+            <h3 id="modalGameTitle" style="margin:0; font-size:17px;">ชื่อเกม</h3>
+            <p id="modalGameDesc" style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">รายละเอียด</p>
+          </div>
+        </div>
+        <button id="closeOrderModalBtn" type="button" class="btn-soft">✕</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <strong style="font-size:12.5px;">1. เลือกแพ็กเกจที่ต้องการ</strong>
+        <div id="pkgOptionsGrid" class="pkg-grid"></div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label for="modalUidInput" style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px;">
+          2. กรอกเลข UID / OpenID / บัญชีรับของ
+        </label>
+        <input id="modalUidInput" type="text" class="field-input" placeholder="เช่น 1234567890" />
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label for="modalSlipInput" style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px;">
+          3. แนบรูปสลิปโอนเงิน (จำเป็น)
+        </label>
+        <input id="modalSlipInput" type="file" accept="image/*" class="field-input" />
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px dashed var(--border-col);">
+        <div>
+          <small style="opacity:0.75;">ยอดชำระ</small><br>
+          <strong id="modalTotalPrice" style="font-size:20px; color:var(--accent-dark);">฿0</strong>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px;">
+          <button id="openSlipChatFromModalBtn" type="button" class="btn-primary">💬 แชทส่งสลิปเกมนี้</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ===== ข้อมูลร้าน แก้ตรงนี้ได้ =====
+    const SUPABASE_URL = 'https://tmyexdkxmciqnemeikkh.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_SJqLCA9VOcSeqD_r9ITWJg_LNJNYdbo';
+    const config = {
+      storeName: 'MochiTopup',
+      welcomeMsg: 'เลือกเกม กรอก UID แนบสลิป แล้วคุยกับร้านในห้องแชทของออเดอร์ได้เลยค่ะ',
+      bankName: '', bankHolder: '', bankNo: '', walletName: '', walletNo: ''
+    };
+    // ==================================
+
+    const DEFAULT_GAMES = [
+      {
+        id: 'rov',
+        name: 'ROV (คูปอง OpenID)',
+        cat: 'game',
+        icon: '⚔️',
+        cover: '',
+        desc: 'เติมคูปองผ่าน OpenID เข้าไว ไม่ใช้รหัสผ่าน',
+        uidPlaceholder: 'กรอกเลข OpenID ของเกม ROV',
+        packages: [
+          { label: '35 คูปอง', price: 29 },
+          { label: '115 คูปอง', price: 92 },
+          { label: '240 คูปอง', price: 185 },
+          { label: '620 คูปอง', price: 465 }
+        ]
+      },
+      {
+        id: 'roblox',
+        name: 'Roblox (บัตร Robux)',
+        cat: 'game',
+        icon: '🧱',
+        cover: '',
+        desc: 'โค้ดบัตรเติม Robux กรอกเองได้ทันที ปลอดภัย 100%',
+        uidPlaceholder: 'กรอกชื่อบัญชี Roblox หรือหมายเหตุ',
+        packages: [
+          { label: '400 Robux', price: 175 },
+          { label: '800 Robux', price: 345 },
+          { label: '1,700 Robux', price: 685 }
+        ]
+      },
+      {
+        id: 'freefire',
+        name: 'Free Fire (เพชร UID)',
+        cat: 'game',
+        icon: '🔥',
+        cover: '',
+        desc: 'เติมเพชรเข้าตัวละครผ่าน UID อัตโนมัติ',
+        uidPlaceholder: 'กรอกเลข UID ของเกม Free Fire',
+        packages: [
+          { label: '172 เพชร', price: 47 },
+          { label: '344 เพชร', price: 92 },
+          { label: '1,052 เพชร', price: 275 }
+        ]
+      },
+      {
+        id: 'valorant',
+        name: 'Valorant (VP)',
+        cat: 'game',
+        icon: '🎯',
+        cover: '',
+        desc: 'เติม VP แพ็กยอดฮิต เข้าไว พร้อมส่งสลิปในแชทเกม',
+        uidPlaceholder: 'กรอก Riot ID#Tag หรือบัญชีรับเติม',
+        packages: [
+          { label: '475 VP', price: 135 },
+          { label: '1,000 VP', price: 275 },
+          { label: '2,050 VP', price: 540 }
+        ]
+      },
+      {
+        id: 'genshin',
+        name: 'Genshin Impact (Genesis)',
+        cat: 'game',
+        icon: '✨',
+        cover: '',
+        desc: 'เติมผลึกแห่งปฐมกาลและพรแห่งดวงจันทร์ผ่าน UID',
+        uidPlaceholder: 'กรอกเลข UID ของเกม Genshin Impact',
+        packages: [
+          { label: 'พรดวงจันทร์', price: 155 },
+          { label: '300+30 ผลึก', price: 155 },
+          { label: '980+110 ผลึก', price: 465 }
+        ]
+      },
+      {
+        id: 'canva-capcut',
+        name: 'Canva & CapCut Pro',
+        cat: 'app',
+        icon: '🎨',
+        cover: '',
+        desc: 'อัปเกรดบัญชีใช้งานฟีเจอร์ครบ ทำรูปและตัดคลิปสะดวก',
+        uidPlaceholder: 'กรอกอีเมลสำหรับใช้งานแอป',
+        packages: [
+          { label: 'Canva 1 เดือน', price: 49 },
+          { label: 'CapCut 1 เดือน', price: 69 }
+        ]
+      }
+    ];
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
-    return d;
-  }));
-  if (id !== current) return;
-  shown = key;
-  $('chat').replaceChildren(...nodes);
-  $('chat').scrollTop = $('chat').scrollHeight;
-}
 
-async function upload(file) {
-  if (file.size > 5 * 1024 * 1024) throw new Error('รูปต้องไม่เกิน 5 MB');
-  const path = `${me}/${crypto.randomUUID()}`;
-  check(await db.storage.from('slips').upload(path, file, { contentType: file.type }));
-  return path;
-}
+    function showToast(msg, isError = false) {
+      const existing = document.querySelector('.toast-banner');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.className = 'toast-banner' + (isError ? ' error' : '');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
 
-async function addMessage(orderId, body, image_path) {
-  check(await db.from('messages').insert({ order_id: orderId, body, image_path }));
-}
+    function spawnFloatingHearts(count = 7) {
+      const emojis = ['♡', '💖', '🌸', '✨'];
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement('div');
+        h.className = 'floating-heart';
+        h.textContent = emojis[i % emojis.length];
+        h.style.left = (15 + Math.random() * 70) + 'vw';
+        h.style.animationDelay = (i * 0.08) + 's';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1450);
+      }
+    }
 
-async function placeOrder() {
-  const uid = $('uid').value.trim(), file = $('slip').files[0];
-  if (!uid || !file) return alert('กรอก UID และแนบสลิปก่อนนะคะ');
-  const path = await upload(file);
-  const o = check(await db.from('orders').insert({ package_id: Number($('pkg').value), uid }).select().single());
-  await addMessage(o.id, `เกม: ${o.game}\nแพ็กเกจ: ${o.label}\nUID: ${o.uid}`, path);
-  $('uid').value = ''; $('slip').value = '';
-  await loadOrders();
-  await openRoom(o.id);
-}
+    let soundOn = true;
+    let audioCtx = null;
 
-// กันกดซ้ำระหว่างกำลังส่ง
-function onAction(el, event, fn) {
-  el.addEventListener(event, async () => {
-    el.disabled = true;
-    try { await fn(); } catch (e) { fail(e); }
-    el.disabled = false;
-  });
-}
+    function playChime(freqs = [523.25, 659.25, 783.99]) {
+      if (!soundOn) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.05, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.08 + 0.25);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.26);
+        });
+      } catch (err) {
+        // Audio blocked or unsupported
+      }
+    }
 
-async function start() {
-  // แยกที่เก็บการล็อกอินของแอดมินกับลูกค้า
-  db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: adminPage ? 'mochi-admin' : 'mochi-customer' } });
-  let session = check(await db.auth.getSession()).session;
+    const $ = (id) => document.getElementById(id);
+    const isAdminPage = location.hash === '#admin';
+    let db, me, games = [], orders = [], activeCat = 'all', selectedGame = null, selectedPkgIdx = 0, currentSlipOrder = null, shownKey = '';
+    const must = ({ data, error }) => { if (error) throw error; return data; };
+    const fail = (e) => showToast('ไม่สำเร็จ: ' + e.message, true);
 
-  if (adminPage) {
-    $('shop').classList.add('hide');
-    if (!session) {
-      $('login').classList.remove('hide');
-      onAction($('loginBtn'), 'click', async () => {
-        check(await db.auth.signInWithPassword({ email: $('email').value, password: $('pass').value }));
-        location.reload();
+    function renderGames() {
+      const q = document.getElementById('searchGameInput').value.trim().toLowerCase();
+      const grid = document.getElementById('catalogGrid');
+      const list = games.filter((g) => {
+        const matchCat = activeCat === 'all' || g.cat === activeCat;
+        const matchText = !q || g.name.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
+        return matchCat && matchText;
       });
-      return;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="info-box" style="grid-column:1/-1; text-align:center;">ไม่พบเกมที่ค้นหา ลองพิมพ์คำอื่นดูนะคะ ♡</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((g) => {
+        const minPrice = g.packages && g.packages.length ? Math.min(...g.packages.map((p) => p.price)) : 0;
+        const thumbHtml = g.cover
+          ? `<img src="${g.cover}" alt="${esc(g.name)}" />`
+          : esc(g.icon || '🎮');
+
+        return `
+          <article class="game-card">
+            <div>
+              <div class="game-top">
+                <div class="game-thumb">${thumbHtml}</div>
+                <span class="status-ready">พร้อมเติม ♡</span>
+              </div>
+              <h4 class="game-title">${esc(g.name)}</h4>
+              <p class="game-desc">${esc(g.desc)}</p>
+            </div>
+            <div class="game-footer">
+              <div>
+                <small style="opacity:0.7;">เริ่มต้น</small><br>
+                <span class="price-start">฿${minPrice}</span>
+              </div>
+              <button type="button" data-gid="${esc(g.id)}" class="btn-primary pick-game-btn" style="padding:8px 14px; font-size:12px;">
+                เลือกแพ็กเกจ ♡
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.pick-game-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openOrderModal(btn.dataset.gid));
+      });
     }
-  } else if (!session) {
-    session = check(await db.auth.signInAnonymously()).session;
-  }
-  me = session.user.id;
 
-  if (adminPage) {
-    isAdmin = check(await db.rpc('is_admin'));
-    if (!isAdmin) return alert('บัญชีนี้ไม่ใช่แอดมิน');
-    $('listTitle').textContent = '📥 ออเดอร์ทั้งหมด';
-    $('status').classList.remove('hide');
-    $('moreWrap').classList.add('hide');
-  } else {
-    $('pay').textContent = PAYMENT_TEXT;
-    packages = check(await db.from('packages').select('*').eq('active', true).order('id'));
-    $('game').replaceChildren(...[...new Set(packages.map(p => p.game))].map(g => new Option(g)));
-    $('game').onchange = fillPackages;
-    fillPackages();
-    onAction($('order'), 'click', placeOrder);
-  }
+    function openOrderModal(gameId) {
+      const g = games.find((item) => item.id === gameId);
+      if (!g) return;
+      selectedGame = g;
+      selectedPkgIdx = 0;
 
-  onAction($('send'), 'click', async () => {
-    const body = $('text').value.trim();
-    if (!body || !current) return;
-    await addMessage(current, body, null);
-    $('text').value = '';
-    await refreshRoom();
-  });
-  onAction($('more'), 'change', async () => {
-    const file = $('more').files[0];
-    if (!file || !current) return;
-    const id = current;
-    await addMessage(id, 'ส่งรูปเพิ่ม', await upload(file));
-    $('more').value = '';
-    await refreshRoom();
-  });
-  onAction($('status'), 'change', async () => {
-    check(await db.from('orders').update({ status: $('status').value }).eq('id', current));
-    await loadOrders();
-    await refreshRoom();
-  });
+      document.getElementById('modalGameThumb').innerHTML = g.cover
+        ? `<img src="${g.cover}" alt="${esc(g.name)}" />`
+        : esc(g.icon || '🎮');
+      document.getElementById('modalGameTitle').textContent = g.name;
+      document.getElementById('modalGameDesc').textContent = g.desc;
+      document.getElementById('modalUidInput').value = '';
+      document.getElementById('modalUidInput').placeholder = g.uidPlaceholder || 'กรอกเลข UID หรือบัญชีรับสินค้า';
+      document.getElementById('modalSlipInput').value = '';
 
-  await loadOrders();
-  // เช็กข้อความใหม่ทุก 5 วินาที
-  const poll = async () => {
-    try { await loadOrders(); if (current) await refreshRoom(); } catch (e) { console.warn(e); }
-    setTimeout(poll, 5000);
-  };
-  setTimeout(poll, 5000);
-}
+      renderPkgButtons();
+      document.getElementById('orderModal').classList.remove('hidden');
+      playChime([587.33, 783.99]);
+    }
 
-start().catch(fail);
-</script>
+    function renderPkgButtons() {
+      if (!selectedGame) return;
+      const grid = document.getElementById('pkgOptionsGrid');
+      grid.innerHTML = selectedGame.packages.map((p, i) => `
+        <button type="button" data-pidx="${i}" class="pkg-option ${i === selectedPkgIdx ? 'active' : ''}">
+          <div>${esc(p.label)}</div>
+          <div style="margin-top:2px;">฿${p.price}</div>
+        </button>
+      `).join('');
+
+      const pkg = selectedGame.packages[selectedPkgIdx] || { price: 0 };
+      document.getElementById('modalTotalPrice').textContent = `฿${pkg.price}`;
+
+      grid.querySelectorAll('.pkg-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedPkgIdx = Number(btn.dataset.pidx);
+          renderPkgButtons();
+        });
+      });
+    }
+
+    // จัดแพ็กเกจจากฐานข้อมูลเป็นการ์ดเกม โดยใช้หน้าตาเดิม
+    async function loadGames() {
+      const rows = must(await db.from('packages').select('*').eq('active', true).order('price'));
+      const key = (n) => n.toLowerCase().replace(/[^a-z]/g, '');
+      games = [...new Set(rows.map((r) => r.game))].map((name) => {
+        const look = DEFAULT_GAMES.find((g) => key(g.name).startsWith(key(name))) ||
+          { cat: 'game', icon: '🎮', desc: '', uidPlaceholder: 'กรอก UID หรือบัญชีรับของ' };
+        return { ...look, id: name, name, cover: '', packages: rows.filter((r) => r.game === name) };
+      });
+      renderGames();
+    }
+
+    async function loadOrders() {
+      const rows = must(await db.from('orders').select('*').order('id', { ascending: false }).limit(100));
+      orders = rows.map((o) => ({ ...o, total: o.price, title: `${o.game} — ${o.label}` }));
+      $('orderCountBadge').textContent = orders.length;
+      $('ordersList').innerHTML = orders.length ? orders.map((o) => `
+        <div class="info-box">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong style="color:var(--accent-dark);">#${o.id}</strong>
+            <span class="badge-pill" style="margin:0;">${esc(o.status)}</span>
+          </div>
+          <div><strong>${esc(o.title)}</strong> — ฿${o.total}</div>
+          <div style="font-size:12px;">UID: ${esc(o.uid)}</div>
+          <button type="button" data-oid="${o.id}" class="btn-soft" style="margin-top:8px;">💬 เปิดแชท</button>
+        </div>`).join('') : '<div class="info-box" style="text-align:center;">ยังไม่มีออเดอร์ค่ะ ♡</div>';
+    }
+
+    const accountText = () => [config.bankNo && `${config.bankName} ${config.bankNo} (${config.bankHolder})`,
+      config.walletNo && `Wallet ${config.walletNo} (${config.walletName})`].filter(Boolean).join(' / ') || 'ร้านยังไม่ได้ใส่บัญชี';
+
+    function formatBillText(o) {
+      return [`🎀 สรุปบิลร้าน ${config.storeName}`, `ออเดอร์: #${o.id}`, `เกม/สินค้า: ${o.title}`,
+        `UID / บัญชี: ${o.uid}`, `ยอดชำระ: ฿${o.total}`, `สถานะ: ${o.status}`].join('\n');
+    }
+
+    async function refreshRoom() {
+      if (!currentSlipOrder) return;
+      const o = orders.find((x) => x.id === currentSlipOrder.id) || currentSlipOrder;
+      currentSlipOrder = o;
+      $('slipRoomTitle').textContent = `แชท • ${o.game} (${o.status})`;
+      $('slipRoomOrderId').textContent = '#' + o.id;
+      $('sumGameTitle').textContent = o.title;
+      $('sumAmount').textContent = '฿' + o.total;
+      $('sumUid').textContent = o.uid;
+      $('sumAccount').textContent = accountText();
+      if (document.activeElement !== $('statusSelect')) $('statusSelect').value = o.status;
+      const msgs = must(await db.from('messages').select('*').eq('order_id', o.id).order('id'));
+      const k = o.id + ':' + msgs.length;
+      if (k === shownKey) return;
+      const parts = await Promise.all(msgs.map(async (m) => {
+        const mine = m.sender === me;
+        const img = m.image_path ? must(await db.storage.from('slips').createSignedUrl(m.image_path, 3600)).signedUrl : '';
+        const who = mine ? 'คุณ' : (isAdminPage ? 'ลูกค้า' : 'ร้าน ' + config.storeName);
+        return `<div class="msg-row ${mine ? 'me' : 'shop'}"><div class="msg-bubble">
+          <div style="font-size:10.5px; font-weight:700;">${esc(who)}</div><div>${esc(m.body)}</div>
+          ${img ? `<img src="${esc(img)}" alt="รูปสลิป">` : ''}</div>
+          <small style="font-size:10px;">${new Date(m.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</small></div>`;
+      }));
+      if (currentSlipOrder.id !== o.id) return;
+      shownKey = k;
+      $('slipChatMessages').innerHTML = parts.join('');
+      $('slipChatMessages').scrollTop = $('slipChatMessages').scrollHeight;
+    }
+
+    async function openSlipChatRoom(o) {
+      currentSlipOrder = o; shownKey = '';
+      $('slipChatMessages').innerHTML = '';
+      $('slipRoomPreviewWrap').classList.add('hidden');
+      const g = games.find((x) => x.name === o.game);
+      $('slipRoomThumb').textContent = (g && g.icon) || '🎮';
+      $('gameSlipChatSection').classList.remove('hidden');
+      await refreshRoom();
+      $('gameSlipChatSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function upload(file) {
+      if (file.size > 5 * 1024 * 1024) throw new Error('รูปต้องไม่เกิน 5 MB');
+      const path = `${me}/${crypto.randomUUID()}`;
+      must(await db.storage.from('slips').upload(path, file, { contentType: file.type }));
+      return path;
+    }
+    const addMessage = async (order_id, body, image_path) => must(await db.from('messages').insert({ order_id, body, image_path }));
+
+    async function placeOrder() {
+      const uid = $('modalUidInput').value.trim(), file = $('modalSlipInput').files[0];
+      if (!uid || !file) return showToast('กรอก UID และแนบสลิปก่อนนะคะ', true);
+      const path = await upload(file);
+      const o = must(await db.from('orders').insert({ package_id: selectedGame.packages[selectedPkgIdx].id, uid }).select().single());
+      await addMessage(o.id, `เกม: ${o.game}\nแพ็กเกจ: ${o.label}\nUID: ${o.uid}`, path);
+      $('orderModal').classList.add('hidden');
+      await loadOrders();
+      await openSlipChatRoom(orders.find((x) => x.id === o.id));
+      spawnFloatingHearts(6);
+      playChime();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      ['shop', 'payment', 'reviews', 'orders'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    function copyString(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg);
+      } catch (err) {
+        showToast('คัดลอกไม่สำเร็จ ลองกดค้างเพื่อคัดลอกนะคะ', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyStore() {
+      $('topBarStoreName').textContent = config.storeName;
+      $('heroStoreTitle').textContent = `${config.storeName} Game Store`;
+      $('heroStoreDesc').textContent = $('welcomeSubtitleText').textContent = config.welcomeMsg;
+      ['bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'].forEach((k) => {
+        $('pay' + k[0].toUpperCase() + k.slice(1)).textContent = config[k] || 'ยังไม่ได้ใส่';
+      });
+    }
+
+    function setTheme(dark) {
+      document.body.classList.toggle('dark-kuromi', dark);
+      $('themeBtn').textContent = dark ? '🌸 Sweet Pink' : '🖤 Dark Kuromi';
+    }
+
+    const busy = (el, ev, fn) => el.addEventListener(ev, async (e) => {
+      e.preventDefault();
+      if (el.dataset.busy) return;
+      el.dataset.busy = '1';
+      try { await fn(); } catch (err) { fail(err); }
+      delete el.dataset.busy;
+    });
+
+    function bindUi() {
+      const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
+      const enter = () => { $('welcomeScreen').classList.add('hidden'); $('mainApp').classList.remove('hidden'); };
+      on('enterStoreBtn', 'click', () => { enter(); spawnFloatingHearts(8); playChime(); });
+      if (isAdminPage) enter();
+      const toggleSound = () => {
+        soundOn = !soundOn;
+        $('soundBtn').textContent = soundOn ? '🔊 เสียง' : '🔇 ปิดเสียง';
+        $('welcomeSoundToggleBtn').textContent = soundOn ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      };
+      on('soundBtn', 'click', toggleSound);
+      on('welcomeSoundToggleBtn', 'click', toggleSound);
+      on('themeBtn', 'click', () => {
+        const dark = !document.body.classList.contains('dark-kuromi');
+        setTheme(dark);
+        try { localStorage.setItem('mochi_dark', dark ? '1' : ''); } catch (e) {}
+      });
+      try { setTheme(Boolean(localStorage.getItem('mochi_dark'))); } catch (e) {}
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      on('searchGameInput', 'input', renderGames);
+      document.querySelectorAll('.cat-pill').forEach((p) => p.addEventListener('click', () => {
+        document.querySelectorAll('.cat-pill').forEach((x) => x.classList.toggle('active', x === p));
+        activeCat = p.dataset.cat;
+        renderGames();
+      }));
+      on('closeOrderModalBtn', 'click', () => $('orderModal').classList.add('hidden'));
+      on('closeSlipRoomBtn', 'click', () => { $('gameSlipChatSection').classList.add('hidden'); currentSlipOrder = null; });
+      on('ordersList', 'click', (e) => {
+        const o = orders.find((x) => String(x.id) === e.target.dataset.oid);
+        if (o) openSlipChatRoom(o).catch(fail);
+      });
+      busy($('openSlipChatFromModalBtn'), 'click', placeOrder);
+      busy($('slipChatForm'), 'submit', async () => {
+        const body = $('slipChatTextInput').value.trim();
+        if (!body || !currentSlipOrder) return;
+        await addMessage(currentSlipOrder.id, body, null);
+        $('slipChatTextInput').value = '';
+        await refreshRoom();
+      });
+      busy($('slipRoomFileInput'), 'change', async () => {
+        const file = $('slipRoomFileInput').files[0];
+        if (!file || !currentSlipOrder) return;
+        const id = currentSlipOrder.id;
+        await addMessage(id, 'ส่งรูปเพิ่ม', await upload(file));
+        $('slipRoomFileInput').value = '';
+        await refreshRoom();
+      });
+      busy($('statusSelect'), 'change', async () => {
+        must(await db.from('orders').update({ status: $('statusSelect').value }).eq('id', currentSlipOrder.id));
+        await loadOrders();
+        await refreshRoom();
+      });
+      on('copyBillBtn', 'click', () => currentSlipOrder && copyString(formatBillText(currentSlipOrder), 'คัดลอกสรุปบิลแล้วค่ะ ♡'));
+      document.getElementById('downloadBillPngBtn').addEventListener('click', () => {
+        if (!currentSlipOrder) return;
+        const c = document.getElementById('billCanvas');
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff5f8';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+
+        ctx.fillStyle = '#831843';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText(`🎀 ${config.storeName} — Bill Summary`, 40, 68);
+
+        ctx.fillStyle = '#db2777';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(`Order #${currentSlipOrder.id}   |   Total: ฿${currentSlipOrder.total}`, 40, 112);
+
+        ctx.fillStyle = '#4a2538';
+        ctx.font = '18px sans-serif';
+        ctx.fillText(`Item: ${currentSlipOrder.title}`, 40, 162);
+        ctx.fillText(`UID / Account: ${currentSlipOrder.uid}`, 40, 200);
+        ctx.fillText(`Bank: ${config.bankName} (${config.bankNo})`, 40, 238);
+        ctx.fillText(`Status: ${currentSlipOrder.status}`, 40, 314);
+
+        ctx.fillStyle = '#be185d';
+        ctx.font = '17px sans-serif';
+        ctx.fillText('Thank you for ordering with us ♡', 40, 385);
+
+        const a = document.createElement('a');
+        a.download = `bill-${currentSlipOrder.id}.png`;
+        a.href = c.toDataURL('image/png');
+        a.click();
+        showToast(`ดาวน์โหลดการ์ด bill-${currentSlipOrder.id}.png แล้วค่ะ ♡`);
+      });
+
+      on('sendLineBtn', 'click', () => currentSlipOrder && window.open(`https://line.me/R/msg/text/?${encodeURIComponent(formatBillText(currentSlipOrder))}`, '_blank', 'noopener'));
+      on('sendFbBtn', 'click', () => {
+        if (!currentSlipOrder) return;
+        copyString(formatBillText(currentSlipOrder), 'คัดลอกแล้ว วางใน Messenger ได้เลยค่ะ');
+        window.open('https://www.messenger.com/', '_blank', 'noopener');
+      });
+      on('copyBankBtn', 'click', () => config.bankNo && copyString(config.bankNo, 'คัดลอกแล้วค่ะ'));
+      on('copyWalletBtn', 'click', () => config.walletNo && copyString(config.walletNo, 'คัดลอกแล้วค่ะ'));
+    }
+
+    async function startData() {
+      let session = must(await db.auth.getSession()).session;
+      if (isAdminPage && !session) {
+        $('loginForm').classList.remove('hidden');
+        busy($('loginForm'), 'submit', async () => {
+          must(await db.auth.signInWithPassword({ email: $('admEmail').value, password: $('admPass').value }));
+          location.reload();
+        });
+        return;
+      }
+      if (!session) session = must(await db.auth.signInAnonymously()).session;
+      me = session.user.id;
+      if (isAdminPage) {
+        if (!must(await db.rpc('is_admin'))) throw new Error('บัญชีนี้ไม่ใช่แอดมิน');
+        $('statusSelect').classList.remove('hidden');
+        switchTab('orders');
+      } else {
+        await loadGames();
+      }
+      await loadOrders();
+      const poll = async () => {
+        try { await loadOrders(); await refreshRoom(); } catch (e) { console.warn(e); }
+        setTimeout(poll, 5000);
+      };
+      setTimeout(poll, 5000);
+    }
+
+    applyStore();
+    bindUi();
+    db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: isAdminPage ? 'mochi-admin' : 'mochi-customer' } });
+    startData().catch(fail);
+  </script>
 </body>
 </html>
