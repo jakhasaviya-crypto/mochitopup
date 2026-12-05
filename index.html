@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MochiTopup ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,sans-serif;background:linear-gradient(155deg,#fff5f8,#f3e8ff) fixed;color:#4a2538}
+main{max-width:520px;margin:auto;padding:14px}
+.card{background:#fff;border:2px solid #f9a8d4;border-radius:20px;padding:14px;margin-bottom:12px}
+h1{font-size:22px;color:#db2777;text-align:center}
+h2{font-size:16px;margin:0 0 8px}
+input,select,button{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:14px;border:1.5px solid #f9a8d4;margin:4px 0;background:#fff;color:inherit}
+button{background:#ec4899;color:#fff;font-weight:700;border:0}
+button.soft{background:#fce7f3;color:#be185d}
+button:disabled{opacity:.5}
+#chat{max-height:50vh;overflow-y:auto}
+.msg{background:#fce7f3;border-radius:14px;padding:8px 12px;margin:6px 40px 6px 0;overflow-wrap:anywhere}
+.msg.me{background:#f3e8ff;margin:6px 0 6px 40px}
+.msg img{display:block;max-width:100%;border-radius:10px;margin-top:6px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🎀 MochiTopup</h1>
+
+<section id="shop" class="card">
+  <h2>🎮 สั่งเติมเกม</h2>
+  <select id="game"></select>
+  <select id="pkg"></select>
+  <input id="uid" placeholder="UID / OpenID" maxlength="100">
+  <p id="pay"></p>
+  <label>แนบสลิป<input id="slip" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <button id="order">ส่งออเดอร์และเปิดแชท ♡</button>
+</section>
+
+<section class="card">
+  <h2 id="listTitle">💬 แชทของฉัน</h2>
+  <div id="list"></div>
+</section>
+
+<section id="room" class="card hide">
+  <h2 id="roomTitle"></h2>
+  <select id="status" class="hide">
+    <option>รอตรวจสลิป</option><option>กำลังเติม</option><option>สำเร็จ</option><option>มีปัญหา</option>
+  </select>
+  <div id="chat"></div>
+  <input id="text" placeholder="พิมพ์ข้อความ..." maxlength="1000">
+  <button id="send">ส่ง 💌</button>
+  <label id="moreWrap">ส่งรูปเพิ่ม<input id="more" type="file" accept="image/jpeg,image/png,image/webp"></label>
+</section>
+
+<section id="login" class="card hide">
+  <h2>🔐 แอดมิน</h2>
+  <input id="email" type="email" placeholder="อีเมล">
+  <input id="pass" type="password" placeholder="รหัสผ่าน">
+  <button id="loginBtn">เข้าสู่ระบบ</button>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ===== กรอก 3 ค่านี้ =====
+const SUPABASE_URL = 'https://tmyexdkxmciqnemeikkh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_SJqLCA9VOcSeqD_r9ITWJg_LNJNYdbo';
+const PAYMENT_TEXT = 'โอนเข้า: (ใส่ธนาคาร เลขบัญชี ชื่อบัญชี)';
+// ========================
+
+const $ = id => document.getElementById(id);
+const adminPage = location.hash === '#admin';
+let db, me, isAdmin = false, packages = [], orders = [], current = null, shown = '';
+
+function check({ data, error }) { if (error) throw error; return data; }
+const fail = e => alert('ไม่สำเร็จ: ' + e.message);
+
+function fillPackages() {
+  $('pkg').replaceChildren(...packages.filter(p => p.game === $('game').value)
+    .map(p => new Option(p.label + ' — ฿' + p.price, p.id)));
+}
+
+async function loadOrders() {
+  orders = check(await db.from('orders').select('*').order('id', { ascending: false }).limit(100));
+  $('list').replaceChildren(...orders.map(o => {
+    const b = document.createElement('button');
+    b.className = 'soft';
+    b.textContent = `#${o.id} ${o.game} ${o.label} • ${o.status}`;
+    b.onclick = () => openRoom(o.id).catch(fail);
+    return b;
+  }));
+  if (!orders.length) $('list').textContent = 'ยังไม่มีออเดอร์';
+}
+
+async function openRoom(id) {
+  current = id; shown = '';
+  $('chat').replaceChildren();
+  $('room').classList.remove('hide');
+  await refreshRoom();
+  $('room').scrollIntoView();
+}
+
+async function refreshRoom() {
+  const id = current;
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  $('roomTitle').textContent = `#${o.id} ${o.game} ${o.label} ฿${o.price} | UID: ${o.uid} | ${o.status}`;
+  if (document.activeElement !== $('status')) $('status').value = o.status;
+  const msgs = check(await db.from('messages').select('*').eq('order_id', id).order('id'));
+  const key = id + ':' + msgs.length;
+  if (key === shown) return;
+  const nodes = await Promise.all(msgs.map(async m => {
+    const d = document.createElement('div');
+    d.className = m.sender === me ? 'msg me' : 'msg';
+    d.textContent = m.body || '';
+    if (m.image_path) {
+      const img = document.createElement('img');
+      img.src = check(await db.storage.from('slips').createSignedUrl(m.image_path, 3600)).signedUrl;
+      img.alt = 'รูปสลิป';
+      d.append(img);
+    }
+    return d;
+  }));
+  if (id !== current) return;
+  shown = key;
+  $('chat').replaceChildren(...nodes);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+
+async function upload(file) {
+  if (file.size > 5 * 1024 * 1024) throw new Error('รูปต้องไม่เกิน 5 MB');
+  const path = `${me}/${crypto.randomUUID()}`;
+  check(await db.storage.from('slips').upload(path, file, { contentType: file.type }));
+  return path;
+}
+
+async function addMessage(orderId, body, image_path) {
+  check(await db.from('messages').insert({ order_id: orderId, body, image_path }));
+}
+
+async function placeOrder() {
+  const uid = $('uid').value.trim(), file = $('slip').files[0];
+  if (!uid || !file) return alert('กรอก UID และแนบสลิปก่อนนะคะ');
+  const path = await upload(file);
+  const o = check(await db.from('orders').insert({ package_id: Number($('pkg').value), uid }).select().single());
+  await addMessage(o.id, `เกม: ${o.game}\nแพ็กเกจ: ${o.label}\nUID: ${o.uid}`, path);
+  $('uid').value = ''; $('slip').value = '';
+  await loadOrders();
+  await openRoom(o.id);
+}
+
+// กันกดซ้ำระหว่างกำลังส่ง
+function onAction(el, event, fn) {
+  el.addEventListener(event, async () => {
+    el.disabled = true;
+    try { await fn(); } catch (e) { fail(e); }
+    el.disabled = false;
+  });
+}
+
+async function start() {
+  // แยกที่เก็บการล็อกอินของแอดมินกับลูกค้า
+  db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: adminPage ? 'mochi-admin' : 'mochi-customer' } });
+  let session = check(await db.auth.getSession()).session;
+
+  if (adminPage) {
+    $('shop').classList.add('hide');
+    if (!session) {
+      $('login').classList.remove('hide');
+      onAction($('loginBtn'), 'click', async () => {
+        check(await db.auth.signInWithPassword({ email: $('email').value, password: $('pass').value }));
+        location.reload();
+      });
+      return;
+    }
+  } else if (!session) {
+    session = check(await db.auth.signInAnonymously()).session;
+  }
+  me = session.user.id;
+
+  if (adminPage) {
+    isAdmin = check(await db.rpc('is_admin'));
+    if (!isAdmin) return alert('บัญชีนี้ไม่ใช่แอดมิน');
+    $('listTitle').textContent = '📥 ออเดอร์ทั้งหมด';
+    $('status').classList.remove('hide');
+    $('moreWrap').classList.add('hide');
+  } else {
+    $('pay').textContent = PAYMENT_TEXT;
+    packages = check(await db.from('packages').select('*').eq('active', true).order('id'));
+    $('game').replaceChildren(...[...new Set(packages.map(p => p.game))].map(g => new Option(g)));
+    $('game').onchange = fillPackages;
+    fillPackages();
+    onAction($('order'), 'click', placeOrder);
+  }
+
+  onAction($('send'), 'click', async () => {
+    const body = $('text').value.trim();
+    if (!body || !current) return;
+    await addMessage(current, body, null);
+    $('text').value = '';
+    await refreshRoom();
+  });
+  onAction($('more'), 'change', async () => {
+    const file = $('more').files[0];
+    if (!file || !current) return;
+    const id = current;
+    await addMessage(id, 'ส่งรูปเพิ่ม', await upload(file));
+    $('more').value = '';
+    await refreshRoom();
+  });
+  onAction($('status'), 'change', async () => {
+    check(await db.from('orders').update({ status: $('status').value }).eq('id', current));
+    await loadOrders();
+    await refreshRoom();
+  });
+
+  await loadOrders();
+  // เช็กข้อความใหม่ทุก 5 วินาที
+  const poll = async () => {
+    try { await loadOrders(); if (current) await refreshRoom(); } catch (e) { console.warn(e); }
+    setTimeout(poll, 5000);
+  };
+  setTimeout(poll, 5000);
+}
+
+start().catch(fail);
+</script>
+</body>
+</html>
