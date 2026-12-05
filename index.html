@@ -784,6 +784,29 @@
 
     <form id="loginForm" class="panel-card hidden"><strong>🔐 เข้าสู่ระบบแอดมิน</strong><input id="admEmail" type="email" class="field-input" placeholder="อีเมล" style="margin:8px 0;"><input id="admPass" type="password" class="field-input" placeholder="รหัสผ่าน" style="margin-bottom:8px;"><button class="btn-primary">เข้าสู่ระบบ</button></form>
 
+<button id="openSettingsBtn" type="button" class="btn-primary hidden" style="margin-bottom:12px;">⚙️ ตั้งค่าร้าน / เกม</button>
+<div id="settingsPanel" class="panel-card hidden">
+<form id="settingsForm"><strong>🏪 ข้อมูลร้าน</strong>
+<label style="display:block;margin-top:6px;">ชื่อร้าน<input id="set_storeName" class="field-input"></label>
+<label style="display:block;margin-top:6px;">ข้อความต้อนรับ<input id="set_welcomeMsg" class="field-input"></label>
+<label style="display:block;margin-top:6px;">ธนาคาร<input id="set_bankName" class="field-input"></label>
+<label style="display:block;margin-top:6px;">ชื่อบัญชี<input id="set_bankHolder" class="field-input"></label>
+<label style="display:block;margin-top:6px;">เลขที่บัญชี<input id="set_bankNo" class="field-input"></label>
+<label style="display:block;margin-top:6px;">ชื่อวอลเล็ต<input id="set_walletName" class="field-input"></label>
+<label style="display:block;margin-top:6px;">เบอร์วอลเล็ต<input id="set_walletNo" class="field-input"></label>
+<label style="display:block;margin-top:6px;">รูปโปรไฟล์ร้าน<input id="set_avatar" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
+<label style="display:block;margin-top:6px;">รูป QR รับเงิน<input id="set_qr" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
+<button class="btn-primary" style="margin-top:10px;">บันทึกข้อมูลร้าน</button></form>
+<form id="addPackageForm" class="info-box" style="margin-top:14px;"><strong>➕ เพิ่มเกม / แพ็กเกจ</strong>
+<input id="new_game" class="field-input" placeholder="ชื่อเกม (ชื่อเดิม = เพิ่มแพ็กในเกมนั้น)" style="margin-top:6px;">
+<input id="new_label" class="field-input" placeholder="ชื่อแพ็กเกจ" style="margin-top:6px;">
+<input id="new_price" class="field-input" placeholder="ราคา (บาท)" style="margin-top:6px;" inputmode="numeric">
+<input id="new_icon" class="field-input" placeholder="อีโมจิ (ไม่บังคับ)" style="margin-top:6px;">
+<input id="new_desc" class="field-input" placeholder="คำอธิบาย (ไม่บังคับ)" style="margin-top:6px;">
+<select id="new_cat" class="field-select" style="margin:6px 0;"><option value="game">เติมเกม</option><option value="app">แอปพรีเมียม</option></select><button class="btn-primary">เพิ่ม</button></form>
+<strong>📦 แพ็กเกจทั้งหมด</strong><div id="admPackages"></div>
+</div>
+
     <!-- แท็บหลัก 4 เมนู -->
     <nav class="main-tabs">
       <button type="button" data-tab="shop" class="tab-btn active">🎮 เติมเกม & สินค้า</button>
@@ -993,7 +1016,7 @@
     // ===== ข้อมูลร้าน แก้ตรงนี้ได้ =====
     const SUPABASE_URL = 'https://tmyexdkxmciqnemeikkh.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_SJqLCA9VOcSeqD_r9ITWJg_LNJNYdbo';
-    const config = {
+    let config = {
       storeName: 'MochiTopup',
       welcomeMsg: 'เลือกเกม กรอก UID แนบสลิป แล้วคุยกับร้านในห้องแชทของออเดอร์ได้เลยค่ะ',
       bankName: '', bankHolder: '', bankNo: '', walletName: '', walletNo: ''
@@ -1246,7 +1269,9 @@
       games = [...new Set(rows.map((r) => r.game))].map((name) => {
         const look = DEFAULT_GAMES.find((g) => key(g.name).startsWith(key(name))) ||
           { cat: 'game', icon: '🎮', desc: '', uidPlaceholder: 'กรอก UID หรือบัญชีรับของ' };
-        return { ...look, id: name, name, cover: '', packages: rows.filter((r) => r.game === name) };
+        const packs = rows.filter((r) => r.game === name);
+        const pick = (k) => (packs.find((r) => r[k]) || {})[k];
+        return { ...look, id: name, name, cover: '', cat: pick('cat') || look.cat, icon: pick('icon') || look.icon, desc: pick('description') || look.desc, packages: packs };
       });
       renderGames();
     }
@@ -1294,7 +1319,7 @@
         const img = m.image_path ? must(await db.storage.from('slips').createSignedUrl(m.image_path, 3600)).signedUrl : '';
         const who = mine ? 'คุณ' : (isAdminPage ? 'ลูกค้า' : 'ร้าน ' + config.storeName);
         return `<div class="msg-row ${mine ? 'me' : 'shop'}"><div class="msg-bubble">
-          <div style="font-size:10.5px; font-weight:700;">${esc(who)}</div><div>${esc(m.body)}</div>
+          <div style="font-size:10.5px; font-weight:700;">${esc(who)}</div><div style="white-space:pre-wrap;">${esc(m.body)}</div>
           ${img ? `<img src="${esc(img)}" alt="รูปสลิป">` : ''}</div>
           <small style="font-size:10px;">${new Date(m.created_at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</small></div>`;
       }));
@@ -1363,6 +1388,85 @@
       $('heroStoreDesc').textContent = $('welcomeSubtitleText').textContent = config.welcomeMsg;
       ['bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'].forEach((k) => {
         $('pay' + k[0].toUpperCase() + k.slice(1)).textContent = config[k] || 'ยังไม่ได้ใส่';
+      });
+      showImages();
+    }
+
+    // ===== หลังบ้านแอดมิน =====
+    const FIELDS = ['storeName', 'welcomeMsg', 'bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'];
+    function showImages() {
+      ['headerAvatar', 'welcomeMascot'].forEach((id) => {
+        $(id).innerHTML = config.avatarUrl ? `<img src="${esc(config.avatarUrl)}" alt="โปรไฟล์ร้าน">` : '🎀';
+      });
+      $('customQrImg').classList.toggle('hidden', !config.qrUrl);
+      $('defaultQrPlaceholder').classList.toggle('hidden', Boolean(config.qrUrl));
+      if (config.qrUrl) $('customQrImg').src = config.qrUrl;
+    }
+    async function loadSettings() {
+      const { data, error } = await db.from('settings').select('data').eq('id', 1);
+      if (error) { console.warn(error); return; }
+      config = { ...config, ...((data[0] || {}).data || {}) };
+      applyStore();
+    }
+    async function uploadShopImage(file) {
+      if (file.size > 2 * 1024 * 1024) throw new Error('รูปต้องไม่เกิน 2 MB');
+      const path = crypto.randomUUID();
+      must(await db.storage.from('shop').upload(path, file, { contentType: file.type }));
+      return db.storage.from('shop').getPublicUrl(path).data.publicUrl;
+    }
+    async function loadAdminPackages() {
+      const rows = must(await db.from('packages').select('*').order('game'));
+      $('admPackages').innerHTML = rows.map((r) => `
+        <div class="info-box" data-id="${r.id}">
+          <strong>${esc(r.game)}</strong> ${r.active ? '' : '(ปิดขาย)'}
+          <input class="field-input p-label" value="${esc(r.label)}" style="margin:6px 0;">
+          <input class="field-input p-price" type="number" min="1" value="${r.price}" style="margin-bottom:6px;">
+          <button type="button" class="btn-primary" data-act="save">บันทึก</button>
+          <button type="button" class="btn-soft" data-act="toggle" data-on="${r.active ? 1 : ''}">${r.active ? 'ปิดขาย' : 'เปิดขาย'}</button>
+        </div>`).join('');
+    }
+    async function startAdminPanel() {
+      $('openSettingsBtn').classList.remove('hidden');
+      $('openSettingsBtn').addEventListener('click', async () => {
+        try {
+          FIELDS.forEach((k) => { $('set_' + k).value = config[k] || ''; });
+          await loadAdminPackages();
+          $('settingsPanel').classList.toggle('hidden');
+        } catch (e) { fail(e); }
+      });
+      busy($('settingsForm'), 'submit', async () => {
+        const next = { ...config };
+        FIELDS.forEach((k) => { next[k] = $('set_' + k).value.trim(); });
+        for (const [input, key] of [['set_avatar', 'avatarUrl'], ['set_qr', 'qrUrl']]) {
+          const file = $(input).files[0];
+          if (file) next[key] = await uploadShopImage(file);
+        }
+        must(await db.from('settings').upsert({ id: 1, data: next }));
+        config = next;
+        applyStore();
+        $('set_avatar').value = $('set_qr').value = '';
+        showToast('บันทึกข้อมูลร้านแล้วค่ะ ♡');
+      });
+      busy($('addPackageForm'), 'submit', async () => {
+        const v = (id) => $(id).value.trim();
+        const price = Number(v('new_price'));
+        if (!v('new_game') || !v('new_label') || !Number.isInteger(price) || price < 1) return showToast('กรอกชื่อเกม แพ็กเกจ และราคาเป็นจำนวนเต็มค่ะ', true);
+        must(await db.from('packages').insert({ game: v('new_game'), label: v('new_label'), price, cat: $('new_cat').value, icon: v('new_icon') || null, description: v('new_desc') || null }));
+        $('new_label').value = $('new_price').value = '';
+        await loadAdminPackages();
+        showToast('เพิ่มแพ็กเกจแล้วค่ะ ♡');
+      });
+      $('admPackages').addEventListener('click', async (e) => {
+        const act = e.target.dataset.act;
+        if (!act) return;
+        const box = e.target.closest('[data-id]');
+        const change = act === 'toggle' ? { active: !e.target.dataset.on }
+          : { label: box.querySelector('.p-label').value.trim(), price: Number(box.querySelector('.p-price').value) };
+        try {
+          must(await db.from('packages').update(change).eq('id', Number(box.dataset.id)));
+          await loadAdminPackages();
+          showToast('บันทึกแล้วค่ะ ♡');
+        } catch (err) { fail(err); }
       });
     }
 
@@ -1490,10 +1594,12 @@
       }
       if (!session) session = must(await db.auth.signInAnonymously()).session;
       me = session.user.id;
+      await loadSettings();
       if (isAdminPage) {
         if (!must(await db.rpc('is_admin'))) throw new Error('บัญชีนี้ไม่ใช่แอดมิน');
         $('statusSelect').classList.remove('hidden');
         switchTab('orders');
+        await startAdminPanel();
       } else {
         await loadGames();
       }
