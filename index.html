@@ -850,7 +850,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       <div class="summary-grid">
         <div><small style="opacity:0.75;">เกม / สินค้า</small><br><strong id="sumGameTitle">-</strong></div>
         <div><small style="opacity:0.75;">ยอดโอนชำระ</small><br><strong id="sumAmount" style="color:var(--accent-dark);">-</strong></div>
-        <div><small style="opacity:0.75;">เลข UID / OpenID / บัญชี</small><br><strong id="sumUid">-</strong></div>
+        <div><small style="opacity:0.75;">UID / Username / บัญชี</small><br><strong id="sumUid">-</strong></div>
         <div><small style="opacity:0.75;">บัญชีรับโอนของร้าน</small><br><strong id="sumAccount">-</strong></div>
       </div>
 
@@ -996,7 +996,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 
       <div style="margin-bottom:10px;">
         <label for="modalUidInput" style="display:block; font-size:12.5px; font-weight:700; margin-bottom:4px;">
-          2. กรอกเลข UID / OpenID / บัญชีรับของ
+          <span id="modalUidLabel">2. กรอกเลข UID / OpenID / บัญชีรับของ</span>
         </label>
         <input id="modalUidInput" type="text" class="field-input" placeholder="เช่น 1234567890" />
       </div>
@@ -1054,7 +1054,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         cat: 'game',
         icon: '🧱',
         cover: '',
-        desc: 'โค้ดบัตรเติม Robux กรอกเองได้ทันที ปลอดภัย 100%',
+        desc: 'เติม Robux ผ่าน Username ไม่ต้องใช้รหัสผ่าน',
         uidPlaceholder: 'กรอกชื่อบัญชี Roblox หรือหมายเหตุ',
         packages: [
           { label: '400 Robux', price: 175 },
@@ -1248,6 +1248,9 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       document.getElementById('modalGameDesc').textContent = g.desc;
       document.getElementById('modalUidInput').value = '';
       document.getElementById('modalUidInput').placeholder = g.uidPlaceholder || 'กรอกเลข UID หรือบัญชีรับสินค้า';
+      const rb = /roblox/i.test(g.name || '');
+      document.getElementById('modalUidLabel').textContent = rb ? '2. กรอก Username Roblox (ชื่อผู้ใช้ ไม่ใช่ชื่อที่แสดง)' : '2. กรอกเลข UID / OpenID / บัญชีรับของ';
+      if (rb) document.getElementById('modalUidInput').placeholder = 'พิมพ์ Username Roblox ให้ตรงเป๊ะ';
       document.getElementById('modalSlipInput').value = '';
 
       renderPkgButtons();
@@ -1289,6 +1292,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     }
 
     // จัดแพ็กเกจจากฐานข้อมูลเป็นการ์ดเกม โดยใช้หน้าตาเดิม
+    const idWord = (game) => (/roblox/i.test(game || '') ? 'Username' : 'UID');
     async function loadGames() {
       const rows = must(await db.from('packages').select('*').eq('active', true).order('id'));
       const key = (n) => n.toLowerCase().replace(/[^a-z]/g, '');
@@ -1348,7 +1352,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
             <span class="badge-pill" style="margin:0;">${esc(o.status)}</span>
           </div>
           <div><strong>${esc(o.title)}</strong> — ฿${o.total}</div>
-          <div style="font-size:12px;">UID: ${esc(o.uid)}</div>
+          <div style="font-size:12px;">${idWord(o.game)}: ${esc(o.uid)}</div>
           <button type="button" data-oid="${o.id}" class="btn-soft" style="margin-top:8px;">💬 เปิดแชท</button>
         </div>`).join('') : '<div class="info-box" style="text-align:center;">ยังไม่มีออเดอร์ค่ะ ♡</div>';
     }
@@ -1358,7 +1362,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 
     function formatBillText(o) {
       return [`🎀 สรุปบิลร้าน ${config.storeName}`, `ออเดอร์: #${o.id}`, `เกม/สินค้า: ${o.title}`,
-        `UID / บัญชี: ${o.uid}`, `ยอดชำระ: ฿${o.total}`, `สถานะ: ${o.status}`].join('\n');
+        `${idWord(o.game)} / บัญชี: ${o.uid}`, `ยอดชำระ: ฿${o.total}`, `สถานะ: ${o.status}`].join('\n');
     }
 
     async function refreshRoom() {
@@ -1412,11 +1416,11 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 
     async function placeOrder() {
       const uid = $('modalUidInput').value.trim(), file = $('modalSlipInput').files[0];
-      if (!uid || !file) return showToast('กรอก UID และแนบสลิปก่อนนะคะ', true);
+      if (!uid || !file) return showToast(`กรอก ${idWord(selectedGame && selectedGame.name)} และแนบสลิปก่อนนะคะ`, true);
       if ((await hasQr(file)) === false) return showToast('ไม่พบ QR บนสลิป กรุณาแนบรูปสลิปโอนเงินที่เห็น QR ครบและชัดเจน', true);
       const path = await upload(file);
       const o = must(await db.from('orders').insert({ package_id: selectedGame.packages[selectedPkgIdx].id, uid }).select().single());
-      await addMessage(o.id, `เกม: ${o.game}\nแพ็กเกจ: ${o.label}\nUID: ${o.uid}`, path);
+      await addMessage(o.id, `เกม: ${o.game}\nแพ็กเกจ: ${o.label}\n${idWord(o.game)}: ${o.uid}`, path);
       $('orderModal').classList.add('hidden');
       await loadOrders();
       await openSlipChatRoom(orders.find((x) => x.id === o.id));
@@ -1753,7 +1757,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         ctx.fillStyle = '#4a2538';
         ctx.font = '18px sans-serif';
         ctx.fillText(`Item: ${currentSlipOrder.title}`, 40, 162);
-        ctx.fillText(`UID / Account: ${currentSlipOrder.uid}`, 40, 200);
+        ctx.fillText(`${idWord(currentSlipOrder.game)} / Account: ${currentSlipOrder.uid}`, 40, 200);
         ctx.fillText(`Bank: ${config.bankName} (${config.bankNo})`, 40, 238);
         ctx.fillText(`Status: ${currentSlipOrder.status}`, 40, 314);
 
