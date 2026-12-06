@@ -806,7 +806,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 <label style="display:block;margin-top:6px;">รูป QR รับเงิน<input id="set_qr" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <button class="btn-primary" style="margin-top:10px;">บันทึกข้อมูลร้าน</button></form>
 <form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปพื้นหลังหน้าต้อนรับ<input id="set_welcomeBg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">หมวดของแพ็กเกจ (ใส่ไอคอนแยกตามหมวด เช่น เพชร / พาส)<select id="set_pkgGroup" class="field-select"></select></label><label style="display:block;margin-top:6px;">ไอคอนแพ็กเกจของเกมที่เลือก (เช่น รูปเพชร ใส่แล้วขึ้นหน้าแพ็กทุกแถว)<input id="set_pkgIcon" type="file" accept="image/png,image/webp,image/jpeg" class="field-input"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีในกรอบ<input id="set_cardColor" type="color" value="#ffffff" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีขอบกรอบ<input id="set_lineColor" type="color" value="#f9a8d4" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีปุ่ม<input id="set_btnColor" type="color" value="#ec4899" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีตัวหนังสือ<input id="set_textColor" type="color" value="#4a2538" style="width:64px;height:36px;"></label><label style="display:block;margin-top:6px;">รูปในกรอบ<input id="set_card" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">สติ๊กเกอร์ที่เด้งตอนกด (เลือกได้สูงสุด 4 รูป)<input id="set_stickers" type="file" multiple accept="image/png,image/webp,image/jpeg" class="field-input"></label><label style="display:block;margin-top:6px;">หรือใช้อีโมจิเอง (พิมพ์ต่อกันได้เลย)<input id="set_popEmojis" class="field-input" placeholder="เช่น 🔥💀⚡"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button> <button type="button" id="resetColorBtn" class="btn-soft">ใช้สีกรอบเดิม</button> <button type="button" id="resetStickerBtn" class="btn-soft">ใช้สติ๊กเกอร์เดิม</button></form>
-<form id="addPackageForm" class="info-box" style="margin-top:14px;"><strong>➕ เพิ่มเกม / แพ็กเกจ</strong>
+<div id="statusBox" class="info-box" style="margin-top:14px;"><strong>🟢 เปิด-ปิดรับเติมแต่ละเกม</strong><div id="statusList"></div></div><form id="addPackageForm" class="info-box" style="margin-top:14px;"><strong>➕ เพิ่มเกม / แพ็กเกจ</strong>
 <input id="new_game" class="field-input" placeholder="ชื่อเกม (ชื่อเดิม = เพิ่มแพ็กในเกมนั้น)" style="margin-top:6px;">
 <input id="new_label" class="field-input" placeholder="ชื่อแพ็กเกจ" style="margin-top:6px;">
 <input id="new_price" class="field-input" placeholder="ราคา (บาท)" style="margin-top:6px;" inputmode="numeric">
@@ -895,7 +895,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         <input id="searchGameInput" type="text" class="search-input" placeholder="🔍 ค้นหาเกม เช่น ROV, Roblox, Free Fire..." />
         <div class="cat-pills">
           <button type="button" data-cat="all" class="cat-pill active">ทั้งหมด</button>
-          <button type="button" data-cat="game" class="cat-pill">เติมเกม UID/โค้ด</button>
+          <button type="button" data-cat="game" class="cat-pill">เติมเกม</button>
           <button type="button" data-cat="app" class="cat-pill">แอปพรีเมียม</button>
         </div>
       </div>
@@ -1611,6 +1611,14 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       $('set_coverGame').replaceChildren(new Option('— เลือกเกม —', ''), ...[...new Set(rows.map((r) => r.game))].map((n) => new Option(n)));
       $('set_coverGame').value = picked;
       fillGroupSelect();
+      const names = [...new Set(rows.map((r) => r.game))];
+      $('statusList').innerHTML = names.map((n) => `<label style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;"><span>${esc(n)}</span><span><input type="checkbox" class="st-chk" data-g="${esc(n)}" ${(config.closedGames || []).includes(n) ? '' : 'checked'}> <small class="st-txt">${(config.closedGames || []).includes(n) ? 'ไม่พร้อมเติม' : 'พร้อมเติม'}</small></span></label>`).join('');
+      $('statusList').querySelectorAll('.st-chk').forEach((c) => c.addEventListener('change', async () => {
+        const closed = new Set(config.closedGames || []);
+        if (c.checked) closed.delete(c.dataset.g); else closed.add(c.dataset.g);
+        c.nextElementSibling.textContent = c.checked ? 'พร้อมเติม' : 'ไม่พร้อมเติม';
+        try { await saveSettings({ closedGames: [...closed] }); renderGames(); showToast('บันทึกสถานะแล้ว'); } catch (e) { showToast('บันทึกไม่สำเร็จ'); }
+      }));
       const card = (r) => `
         <div class="info-box" data-id="${r.id}">
           <strong>${esc(r.game)}</strong> ${r.grp ? esc('· ' + r.grp) : ''} ${r.active ? '' : '(ปิดขาย)'}
