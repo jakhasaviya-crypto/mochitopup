@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MochiTopup ♡ ร้านเติมเกมคิวท์พาสเทล</title>
+  <title>ZENPAI STORE</title>
   <style>
     /* =====================================================================
        1. DESIGN TOKENS & BUILT-IN RESPONSIVE STYLES (NO EXTERNAL CSS NEEDED)
@@ -747,7 +747,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     <div class="welcome-box">
       <div id="welcomeMascot" class="mascot-bubble">🎀</div>
       <span class="badge-pill">Game Top-Up & Digital Shop</span>
-      <h1 id="welcomeStoreHeading" class="welcome-title">MochiTopup Store</h1>
+      <h1 id="welcomeStoreHeading" class="welcome-title">ZENPAI STORE</h1>
       <p id="welcomeSubtitleText" class="welcome-sub">
         เติมเกมไม่ใช้รหัสผ่าน พร้อมห้องแชทส่งสลิปแยกตามเกมน่ารักๆ ♡
       </p>
@@ -766,7 +766,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     <header class="topbar">
       <div class="brand-mini">
         <span id="brandIcon">🌸</span>
-        <span id="topBarStoreName">MochiTopup</span>
+        <span id="topBarStoreName">ZENPAI STORE</span>
       </div>
       <div class="topbar-actions">
         <button id="soundBtn" type="button" class="btn-soft">🔊 เสียง</button>
@@ -780,7 +780,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       <div class="hero-body">
         <div id="headerAvatar" class="hero-avatar">🎀</div>
         <span class="badge-pill">♡ Official Top-Up Store • ร้านเติมเกมคิวท์ ♡</span>
-        <h2 id="heroStoreTitle" class="hero-title">MochiTopup Game Store</h2>
+        <h2 id="heroStoreTitle" class="hero-title">ZENPAI STORE</h2>
         <p id="heroStoreDesc" class="hero-desc">
           ยินดีต้อนรับสู่ร้านเติมเกมคิวท์พาสเทล เลือกเกม กรอก UID และเปิดห้องแชทส่งสลิปของเกมนั้นได้ทันทีค่ะ
         </p></div>
@@ -1022,7 +1022,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     const SUPABASE_URL = 'https://tmyexdkxmciqnemeikkh.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_SJqLCA9VOcSeqD_r9ITWJg_LNJNYdbo';
     let config = {
-      storeName: 'MochiTopup',
+      storeName: 'ZENPAI STORE',
       welcomeMsg: 'เลือกเกม กรอก UID แนบสลิป แล้วคุยกับร้านในห้องแชทของออเดอร์ได้เลยค่ะ',
       bankName: '', bankHolder: '', bankNo: '', walletName: '', walletNo: ''
     };
@@ -1390,7 +1390,8 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 
     function applyStore() {
       $('topBarStoreName').textContent = config.storeName;
-      $('heroStoreTitle').textContent = `${config.storeName} Game Store`;
+      $('welcomeStoreHeading').textContent = document.title = config.storeName;
+      $('heroStoreTitle').textContent = config.storeName;
       $('heroStoreDesc').textContent = $('welcomeSubtitleText').textContent = config.welcomeMsg;
       ['bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'].forEach((k) => {
         $('pay' + k[0].toUpperCase() + k.slice(1)).textContent = config[k] || 'ยังไม่ได้ใส่';
