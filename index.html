@@ -737,6 +737,7 @@
 body.has-card-bg .topbar,body.has-card-bg .hero-card,body.has-card-bg .panel-card,body.has-card-bg .slip-chat-box,body.has-card-bg .modal-card{background-image:linear-gradient(color-mix(in srgb,var(--card-bg) 65%,transparent),color-mix(in srgb,var(--card-bg) 65%,transparent)),var(--shop-card);background-size:cover;background-position:center}body.has-bg::before{bottom:auto;height:100vh;height:100lvh}
 body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 55%,#fff),color-mix(in srgb,var(--accent) 20%,#fff))}body.has-tone:not(.has-bg) #welcomeScreen{background:var(--bg-grad)}body.has-tone .btn-primary{box-shadow:var(--shadow)}
 .mascot-bubble{overflow:hidden}.mascot-bubble img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.floating-heart img{width:38px;height:38px;object-fit:contain;display:block}
 </style>
 </head>
 <body>
@@ -801,7 +802,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 <label style="display:block;margin-top:6px;">รูปโปรไฟล์ร้าน<input id="set_avatar" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <label style="display:block;margin-top:6px;">รูป QR รับเงิน<input id="set_qr" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <button class="btn-primary" style="margin-top:10px;">บันทึกข้อมูลร้าน</button></form>
-<form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปพื้นหลังหน้าต้อนรับ<input id="set_welcomeBg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีในกรอบ<input id="set_cardColor" type="color" value="#ffffff" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีขอบกรอบ<input id="set_lineColor" type="color" value="#f9a8d4" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีปุ่ม<input id="set_btnColor" type="color" value="#ec4899" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีตัวหนังสือ<input id="set_textColor" type="color" value="#4a2538" style="width:64px;height:36px;"></label><label style="display:block;margin-top:6px;">รูปในกรอบ<input id="set_card" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button> <button type="button" id="resetColorBtn" class="btn-soft">ใช้สีกรอบเดิม</button></form>
+<form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปพื้นหลังหน้าต้อนรับ<input id="set_welcomeBg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีในกรอบ<input id="set_cardColor" type="color" value="#ffffff" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีขอบกรอบ<input id="set_lineColor" type="color" value="#f9a8d4" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีปุ่ม<input id="set_btnColor" type="color" value="#ec4899" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีตัวหนังสือ<input id="set_textColor" type="color" value="#4a2538" style="width:64px;height:36px;"></label><label style="display:block;margin-top:6px;">รูปในกรอบ<input id="set_card" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">สติ๊กเกอร์ที่เด้งตอนกด (เลือกได้สูงสุด 4 รูป)<input id="set_stickers" type="file" multiple accept="image/png,image/webp,image/jpeg" class="field-input"></label><label style="display:block;margin-top:6px;">หรือใช้อีโมจิเอง (พิมพ์ต่อกันได้เลย)<input id="set_popEmojis" class="field-input" placeholder="เช่น 🔥💀⚡"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button> <button type="button" id="resetColorBtn" class="btn-soft">ใช้สีกรอบเดิม</button> <button type="button" id="resetStickerBtn" class="btn-soft">ใช้สติ๊กเกอร์เดิม</button></form>
 <form id="addPackageForm" class="info-box" style="margin-top:14px;"><strong>➕ เพิ่มเกม / แพ็กเกจ</strong>
 <input id="new_game" class="field-input" placeholder="ชื่อเกม (ชื่อเดิม = เพิ่มแพ็กในเกมนั้น)" style="margin-top:6px;">
 <input id="new_label" class="field-input" placeholder="ชื่อแพ็กเกจ" style="margin-top:6px;">
@@ -1132,11 +1133,16 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     }
 
     function spawnFloatingHearts(count = 7) {
-      const emojis = ['♡', '💖', '🌸', '✨'];
+      const own = Array.isArray(config.stickers) ? config.stickers.filter(Boolean) : [];
+      let pool = ['♡', '💖', '🌸', '✨'];
+      if (config.popEmojis) pool = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter().segment(config.popEmojis)].map((x) => x.segment) : Array.from(config.popEmojis);
+      pool = own.length ? own : pool;
       for (let i = 0; i < count; i++) {
         const h = document.createElement('div');
         h.className = 'floating-heart';
-        h.textContent = emojis[i % emojis.length];
+        const item = pool[i % pool.length];
+        if (own.length) { const im = document.createElement('img'); im.src = item; im.alt = ''; h.append(im); }
+        else h.textContent = item;
         h.style.left = (15 + Math.random() * 70) + 'vw';
         h.style.animationDelay = (i * 0.08) + 's';
         document.body.appendChild(h);
@@ -1455,15 +1461,23 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         if ($('set_bg').files[0]) change.bgUrl = await uploadShopImage($('set_bg').files[0]);
         Object.keys(COLORS).forEach((k) => { if ($('set_' + k).dataset.touched) change[k] = $('set_' + k).value; });
         if ($('set_card').files[0]) change.cardUrl = await uploadShopImage($('set_card').files[0]);
+        const emojis = $('set_popEmojis').value.trim();
+        if (emojis !== (config.popEmojis || '')) change.popEmojis = emojis;
+        const stickerFiles = [...$('set_stickers').files].slice(0, 4);
+        if (stickerFiles.length) {
+          change.stickers = [];
+          for (const f of stickerFiles) change.stickers.push(await uploadSticker(f));
+        }
         if ($('set_welcomeBg').files[0]) change.welcomeBgUrl = await uploadShopImage($('set_welcomeBg').files[0]);
         if ($('set_banner').files[0]) change.bannerUrl = await uploadShopImage($('set_banner').files[0]);
         if ($('set_cover').files[0]) change.covers = { ...config.covers, [game]: await uploadShopImage($('set_cover').files[0]) };
         await saveSettings(change);
-        $('set_welcomeBg').value = $('set_card').value = $('set_bg').value = $('set_banner').value = $('set_cover').value = '';
+        $('set_stickers').value = $('set_welcomeBg').value = $('set_card').value = $('set_bg').value = $('set_banner').value = $('set_cover').value = '';
         showToast('บันทึกการแต่งร้านแล้วค่ะ ♡');
       });
       busy($('resetBgBtn'), 'click', () => saveSettings({ bgUrl: '', bannerUrl: '', welcomeBgUrl: '' }));
       Object.keys(COLORS).forEach((k) => $('set_' + k).addEventListener('input', (e) => { e.target.dataset.touched = '1'; }));
+      busy($('resetStickerBtn'), 'click', async () => { await saveSettings({ stickers: [], popEmojis: '' }); $('set_popEmojis').value = ''; showToast('กลับเป็นอีโมจิเดิมแล้วค่ะ'); });
       busy($('resetColorBtn'), 'click', async () => {
         await saveSettings({ cardColor: '', lineColor: '', btnColor: '', textColor: '', cardUrl: '' });
         Object.keys(COLORS).forEach((k) => { delete $('set_' + k).dataset.touched; });
@@ -1502,6 +1516,16 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
       return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
     }
+    // สติ๊กเกอร์: ย่อเป็น PNG เล็ก ๆ คงพื้นหลังโปร่งใส
+    async function uploadSticker(file) {
+      const bmp = await createImageBitmap(file);
+      const s = Math.min(1, 256 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+      return uploadShopImage(new File([blob], 'sticker.png', { type: 'image/png' }));
+    }
     async function uploadShopImage(file) {
       if (file.size > 1.5 * 1024 * 1024) file = await shrink(file);
       const path = crypto.randomUUID();
@@ -1528,6 +1552,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         try {
           FIELDS.forEach((k) => { $('set_' + k).value = config[k] || ''; });
           $('set_font').value = config.font || '';
+          $('set_popEmojis').value = config.popEmojis || '';
           Object.entries({ cardColor: '#ffffff', lineColor: '#f9a8d4', btnColor: '#ec4899', textColor: '#4a2538' })
             .forEach(([k, d]) => { $('set_' + k).value = config[k] || d; });
           await loadAdminPackages();
