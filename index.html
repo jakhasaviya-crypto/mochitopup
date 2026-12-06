@@ -1292,9 +1292,42 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       renderGames();
     }
 
+    // ตรวจว่าสลิปมี QR (กรองชั้นแรก) ใช้ jsQR โหลดตอนใช้งาน
+    let jsqrReady = null;
+    const loadJsQR = () => jsqrReady || (jsqrReady = new Promise((ok) => {
+      if (window.jsQR) return ok(true);
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload = () => ok(Boolean(window.jsQR));
+      s.onerror = () => ok(false);
+      document.head.append(s);
+    }));
+    // true = เจอ QR, false = ไม่เจอ, null = ตรวจไม่ได้ (โหลดตัวอ่านไม่สำเร็จ)
+    async function hasQr(file) {
+      if (!(await loadJsQR())) return null;
+      let bmp;
+      try { bmp = await createImageBitmap(file); } catch (e) { return false; }
+      for (const side of [1600, 1000, 600]) {
+        const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(bmp, 0, 0, c.width, c.height);
+        const d = ctx.getImageData(0, 0, c.width, c.height);
+        if (window.jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' })) return true;
+      }
+      return false;
+    }
+
+    let knownIds = null;
     async function loadOrders() {
       const rows = must(await db.from('orders').select('*').order('id', { ascending: false }).limit(100));
       orders = rows.map((o) => ({ ...o, total: o.price, title: `${o.game} — ${o.label}` }));
+      if (isAdminPage) {
+        const fresh = knownIds ? orders.filter((o) => !knownIds.has(o.id)) : [];
+        knownIds = new Set(orders.map((o) => o.id));
+        if (fresh.length) { showToast(`🛒 มีออเดอร์ใหม่ #${fresh[0].id} ${fresh[0].title}`); playChime(); }
+      }
       $('orderCountBadge').textContent = orders.length;
       $('ordersList').innerHTML = orders.length ? orders.map((o) => `
         <div class="info-box">
@@ -1368,6 +1401,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     async function placeOrder() {
       const uid = $('modalUidInput').value.trim(), file = $('modalSlipInput').files[0];
       if (!uid || !file) return showToast('กรอก UID และแนบสลิปก่อนนะคะ', true);
+      if ((await hasQr(file)) === false) return showToast('ไม่พบ QR บนสลิป กรุณาแนบรูปสลิปโอนเงินที่เห็น QR ครบและชัดเจน', true);
       const path = await upload(file);
       const o = must(await db.from('orders').insert({ package_id: selectedGame.packages[selectedPkgIdx].id, uid }).select().single());
       await addMessage(o.id, `เกม: ${o.game}\nแพ็กเกจ: ${o.label}\nUID: ${o.uid}`, path);
@@ -1734,6 +1768,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         switchTab('orders');
         await startAdminPanel();
       } else {
+        loadJsQR();
         await loadGames();
       }
       await loadOrders();
