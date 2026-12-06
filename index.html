@@ -734,6 +734,7 @@
       background: #e11d48;
     }
   body.has-bg{background:transparent}body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--shop-bg) center/cover}body.has-bg #welcomeScreen{background:var(--shop-bg) center/cover}body.custom-font,body.custom-font *{font-family:var(--shop-font),sans-serif!important}.game-thumb{overflow:hidden}.game-thumb img{width:100%;height:100%;object-fit:cover}
+body.has-card-bg .topbar,body.has-card-bg .hero-card,body.has-card-bg .panel-card,body.has-card-bg .slip-chat-box,body.has-card-bg .modal-card{background-image:linear-gradient(color-mix(in srgb,var(--card-bg) 65%,transparent),color-mix(in srgb,var(--card-bg) 65%,transparent)),var(--shop-card);background-size:cover;background-position:center}body.has-bg::before{bottom:auto;height:100vh;height:100lvh}
 </style>
 </head>
 <body>
@@ -798,7 +799,7 @@
 <label style="display:block;margin-top:6px;">รูปโปรไฟล์ร้าน<input id="set_avatar" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <label style="display:block;margin-top:6px;">รูป QR รับเงิน<input id="set_qr" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <button class="btn-primary" style="margin-top:10px;">บันทึกข้อมูลร้าน</button></form>
-<form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button></form>
+<form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีในกรอบ<input id="set_cardColor" type="color" value="#ffffff" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีขอบกรอบ<input id="set_lineColor" type="color" value="#f9a8d4" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีปุ่ม<input id="set_btnColor" type="color" value="#ec4899" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีตัวหนังสือ<input id="set_textColor" type="color" value="#4a2538" style="width:64px;height:36px;"></label><label style="display:block;margin-top:6px;">รูปในกรอบ<input id="set_card" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button> <button type="button" id="resetColorBtn" class="btn-soft">ใช้สีกรอบเดิม</button></form>
 <form id="addPackageForm" class="info-box" style="margin-top:14px;"><strong>➕ เพิ่มเกม / แพ็กเกจ</strong>
 <input id="new_game" class="field-input" placeholder="ชื่อเกม (ชื่อเดิม = เพิ่มแพ็กในเกมนั้น)" style="margin-top:6px;">
 <input id="new_label" class="field-input" placeholder="ชื่อแพ็กเกจ" style="margin-top:6px;">
@@ -1398,10 +1399,21 @@
 
     // ===== แต่งร้าน =====
     const FONTS = ['Mali', 'Itim', 'Prompt', 'Kanit', 'Sarabun', 'Chakra Petch'];
+    const COLORS = { cardColor: ['--card-bg', '--soft-bg'], lineColor: ['--border-col'], btnColor: ['--accent', '--accent-dark', '--accent-grad'], textColor: ['--text-main', '--text-muted'] };
+    function applyColors() {
+      Object.entries(COLORS).forEach(([key, vars]) => vars.forEach((v) => {
+        const c = config[key];
+        if (/^#[0-9a-f]{6}$/i.test(c || '')) document.body.style.setProperty(v, v === '--accent-grad' ? `linear-gradient(135deg, ${c}, ${c})` : c);
+        else document.body.style.removeProperty(v);
+      }));
+    }
     function applyLook() {
+      applyColors();
       const body = document.body, css = (url) => `url("${String(url).replace(/["\\\n]/g, '')}")`;
       body.classList.toggle('has-bg', Boolean(config.bgUrl));
       if (config.bgUrl) body.style.setProperty('--shop-bg', css(config.bgUrl));
+      body.classList.toggle('has-card-bg', Boolean(config.cardUrl));
+      if (config.cardUrl) body.style.setProperty('--shop-card', css(config.cardUrl));
       const banner = document.querySelector('.hero-banner');
       banner.style.background = config.bannerUrl ? `${css(config.bannerUrl)} center / cover` : '';
       const font = FONTS.includes(config.font) ? config.font : '';
@@ -1424,13 +1436,21 @@
         const game = $('set_coverGame').value;
         if ($('set_cover').files[0] && !game) return showToast('เลือกเกมก่อนใส่รูปนะคะ', true);
         if ($('set_bg').files[0]) change.bgUrl = await uploadShopImage($('set_bg').files[0]);
+        Object.keys(COLORS).forEach((k) => { if ($('set_' + k).dataset.touched) change[k] = $('set_' + k).value; });
+        if ($('set_card').files[0]) change.cardUrl = await uploadShopImage($('set_card').files[0]);
         if ($('set_banner').files[0]) change.bannerUrl = await uploadShopImage($('set_banner').files[0]);
         if ($('set_cover').files[0]) change.covers = { ...config.covers, [game]: await uploadShopImage($('set_cover').files[0]) };
         await saveSettings(change);
-        $('set_bg').value = $('set_banner').value = $('set_cover').value = '';
+        $('set_card').value = $('set_bg').value = $('set_banner').value = $('set_cover').value = '';
         showToast('บันทึกการแต่งร้านแล้วค่ะ ♡');
       });
       busy($('resetBgBtn'), 'click', () => saveSettings({ bgUrl: '', bannerUrl: '' }));
+      Object.keys(COLORS).forEach((k) => $('set_' + k).addEventListener('input', (e) => { e.target.dataset.touched = '1'; }));
+      busy($('resetColorBtn'), 'click', async () => {
+        await saveSettings({ cardColor: '', lineColor: '', btnColor: '', textColor: '', cardUrl: '' });
+        Object.keys(COLORS).forEach((k) => { delete $('set_' + k).dataset.touched; });
+        showToast('กลับเป็นสีกรอบเดิมแล้วค่ะ');
+      });
       busy($('resetCoverBtn'), 'click', async () => {
         const covers = { ...config.covers };
         delete covers[$('set_coverGame').value];
@@ -1489,6 +1509,8 @@
         try {
           FIELDS.forEach((k) => { $('set_' + k).value = config[k] || ''; });
           $('set_font').value = config.font || '';
+          Object.entries({ cardColor: '#ffffff', lineColor: '#f9a8d4', btnColor: '#ec4899', textColor: '#4a2538' })
+            .forEach(([k, d]) => { $('set_' + k).value = config[k] || d; });
           await loadAdminPackages();
           $('settingsPanel').classList.toggle('hidden');
         } catch (e) { fail(e); }
