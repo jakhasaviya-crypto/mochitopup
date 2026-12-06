@@ -738,6 +738,7 @@ body.has-card-bg .topbar,body.has-card-bg .hero-card,body.has-card-bg .panel-car
 body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 55%,#fff),color-mix(in srgb,var(--accent) 20%,#fff))}body.has-tone:not(.has-bg) #welcomeScreen{background:var(--bg-grad)}body.has-tone .btn-primary{box-shadow:var(--shadow)}
 .mascot-bubble{overflow:hidden}.mascot-bubble img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .floating-heart img{width:38px;height:38px;object-fit:contain;display:block}
+.pkg-grid{grid-template-columns:1fr!important;max-height:42vh;overflow-y:auto}.pkg-option{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;font-size:14px}.pkg-ico{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}.pkg-ico img{width:100%;height:100%;object-fit:contain}.pkg-name{flex:1}.pkg-price{font-weight:800}.game-thumb:has(img){background:transparent;border-color:transparent}.game-thumb img{object-fit:contain}
 </style>
 </head>
 <body>
@@ -802,7 +803,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 <label style="display:block;margin-top:6px;">รูปโปรไฟล์ร้าน<input id="set_avatar" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <label style="display:block;margin-top:6px;">รูป QR รับเงิน<input id="set_qr" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label>
 <button class="btn-primary" style="margin-top:10px;">บันทึกข้อมูลร้าน</button></form>
-<form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปพื้นหลังหน้าต้อนรับ<input id="set_welcomeBg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีในกรอบ<input id="set_cardColor" type="color" value="#ffffff" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีขอบกรอบ<input id="set_lineColor" type="color" value="#f9a8d4" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีปุ่ม<input id="set_btnColor" type="color" value="#ec4899" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีตัวหนังสือ<input id="set_textColor" type="color" value="#4a2538" style="width:64px;height:36px;"></label><label style="display:block;margin-top:6px;">รูปในกรอบ<input id="set_card" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">สติ๊กเกอร์ที่เด้งตอนกด (เลือกได้สูงสุด 4 รูป)<input id="set_stickers" type="file" multiple accept="image/png,image/webp,image/jpeg" class="field-input"></label><label style="display:block;margin-top:6px;">หรือใช้อีโมจิเอง (พิมพ์ต่อกันได้เลย)<input id="set_popEmojis" class="field-input" placeholder="เช่น 🔥💀⚡"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button> <button type="button" id="resetColorBtn" class="btn-soft">ใช้สีกรอบเดิม</button> <button type="button" id="resetStickerBtn" class="btn-soft">ใช้สติ๊กเกอร์เดิม</button></form>
+<form id="lookForm" class="info-box" style="margin-top:14px;"><strong>🎨 แต่งร้าน</strong><label style="display:block;margin-top:6px;">ฟอนต์<select id="set_font" class="field-select"><option value="">แบบเดิม</option><option>Mali</option><option>Itim</option><option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Chakra Petch</option></select></label><label style="display:block;margin-top:6px;">รูปพื้นหลังเว็บ<input id="set_bg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปแบนเนอร์ด้านบน<input id="set_banner" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">รูปพื้นหลังหน้าต้อนรับ<input id="set_welcomeBg" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">เกมที่จะใส่รูป<select id="set_coverGame" class="field-select"></select></label><label style="display:block;margin-top:6px;">รูปเกม<input id="set_cover" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">ไอคอนแพ็กเกจของเกมที่เลือก (เช่น รูปเพชร ใส่แล้วขึ้นหน้าแพ็กทุกแถว)<input id="set_pkgIcon" type="file" accept="image/png,image/webp,image/jpeg" class="field-input"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีในกรอบ<input id="set_cardColor" type="color" value="#ffffff" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีขอบกรอบ<input id="set_lineColor" type="color" value="#f9a8d4" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีปุ่ม<input id="set_btnColor" type="color" value="#ec4899" style="width:64px;height:36px;"></label><label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">สีตัวหนังสือ<input id="set_textColor" type="color" value="#4a2538" style="width:64px;height:36px;"></label><label style="display:block;margin-top:6px;">รูปในกรอบ<input id="set_card" type="file" accept="image/jpeg,image/png,image/webp" class="field-input"></label><label style="display:block;margin-top:6px;">สติ๊กเกอร์ที่เด้งตอนกด (เลือกได้สูงสุด 4 รูป)<input id="set_stickers" type="file" multiple accept="image/png,image/webp,image/jpeg" class="field-input"></label><label style="display:block;margin-top:6px;">หรือใช้อีโมจิเอง (พิมพ์ต่อกันได้เลย)<input id="set_popEmojis" class="field-input" placeholder="เช่น 🔥💀⚡"></label><button class="btn-primary" style="margin-top:10px;">บันทึกการแต่งร้าน</button> <button type="button" id="resetBgBtn" class="btn-soft">ใช้พื้นหลังเดิม</button> <button type="button" id="resetCoverBtn" class="btn-soft">ลบรูปเกมที่เลือก</button> <button type="button" id="resetColorBtn" class="btn-soft">ใช้สีกรอบเดิม</button> <button type="button" id="resetStickerBtn" class="btn-soft">ใช้สติ๊กเกอร์เดิม</button></form>
 <form id="addPackageForm" class="info-box" style="margin-top:14px;"><strong>➕ เพิ่มเกม / แพ็กเกจ</strong>
 <input id="new_game" class="field-input" placeholder="ชื่อเกม (ชื่อเดิม = เพิ่มแพ็กในเกมนั้น)" style="margin-top:6px;">
 <input id="new_label" class="field-input" placeholder="ชื่อแพ็กเกจ" style="margin-top:6px;">
@@ -1255,10 +1256,14 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     function renderPkgButtons() {
       if (!selectedGame) return;
       const grid = document.getElementById('pkgOptionsGrid');
+      const ico = selectedGame.pkgIcon
+        ? `<img src="${esc(selectedGame.pkgIcon)}" alt="">`
+        : `<span>${selectedGame.cover ? '💎' : esc(selectedGame.icon || '💎')}</span>`;
       grid.innerHTML = selectedGame.packages.map((p, i) => `
         <button type="button" data-pidx="${i}" class="pkg-option ${i === selectedPkgIdx ? 'active' : ''}">
-          <div>${esc(p.label)}</div>
-          <div style="margin-top:2px;">฿${p.price}</div>
+          <span class="pkg-ico">${ico}</span>
+          <span class="pkg-name">${esc(p.label)}</span>
+          <span class="pkg-price">฿${p.price}</span>
         </button>
       `).join('');
 
@@ -1282,7 +1287,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
           { cat: 'game', icon: '🎮', desc: '', uidPlaceholder: 'กรอก UID หรือบัญชีรับของ' };
         const packs = rows.filter((r) => r.game === name);
         const pick = (k) => (packs.find((r) => r[k]) || {})[k];
-        return { ...look, id: name, name, cover: (config.covers || {})[name] || '', cat: pick('cat') || look.cat, icon: pick('icon') || look.icon, desc: pick('description') || look.desc, packages: packs };
+        return { ...look, id: name, name, cover: (config.covers || {})[name] || '', pkgIcon: (config.pkgIcons || {})[name] || '', cat: pick('cat') || look.cat, icon: pick('icon') || look.icon, desc: pick('description') || look.desc, packages: packs };
       });
       renderGames();
     }
@@ -1470,9 +1475,10 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         }
         if ($('set_welcomeBg').files[0]) change.welcomeBgUrl = await uploadShopImage($('set_welcomeBg').files[0]);
         if ($('set_banner').files[0]) change.bannerUrl = await uploadShopImage($('set_banner').files[0]);
+        if ($('set_pkgIcon').files[0]) { if (!game) return showToast('เลือกเกมก่อนใส่ไอคอนแพ็กเกจนะคะ', true); change.pkgIcons = { ...config.pkgIcons, [game]: await uploadShopImage($('set_pkgIcon').files[0]) }; }
         if ($('set_cover').files[0]) change.covers = { ...config.covers, [game]: await uploadShopImage($('set_cover').files[0]) };
         await saveSettings(change);
-        $('set_stickers').value = $('set_welcomeBg').value = $('set_card').value = $('set_bg').value = $('set_banner').value = $('set_cover').value = '';
+        $('set_pkgIcon').value = $('set_stickers').value = $('set_welcomeBg').value = $('set_card').value = $('set_bg').value = $('set_banner').value = $('set_cover').value = '';
         showToast('บันทึกการแต่งร้านแล้วค่ะ ♡');
       });
       busy($('resetBgBtn'), 'click', () => saveSettings({ bgUrl: '', bannerUrl: '', welcomeBgUrl: '' }));
@@ -1485,8 +1491,9 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       });
       busy($('resetCoverBtn'), 'click', async () => {
         const covers = { ...config.covers };
-        delete covers[$('set_coverGame').value];
-        await saveSettings({ covers });
+        const pkgIcons = { ...config.pkgIcons };
+        delete covers[$('set_coverGame').value]; delete pkgIcons[$('set_coverGame').value];
+        await saveSettings({ covers, pkgIcons });
         showToast('ลบรูปเกมแล้วค่ะ');
       });
     }
@@ -1514,7 +1521,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       const c = document.createElement('canvas');
       c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-      return new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+      return new Promise((ok) => (file.type === 'image/png' ? c.toBlob(ok, 'image/png') : c.toBlob(ok, 'image/jpeg', 0.85)));
     }
     // สติ๊กเกอร์: ย่อเป็น PNG เล็ก ๆ คงพื้นหลังโปร่งใส
     async function uploadSticker(file) {
