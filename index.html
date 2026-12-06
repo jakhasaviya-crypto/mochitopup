@@ -735,6 +735,7 @@
     }
   body.has-bg{background:transparent}body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--shop-bg) center/cover}body.has-bg #welcomeScreen{background:var(--shop-bg) center/cover}body.custom-font,body.custom-font *{font-family:var(--shop-font),sans-serif!important}.game-thumb{overflow:hidden}.game-thumb img{width:100%;height:100%;object-fit:cover}
 body.has-card-bg .topbar,body.has-card-bg .hero-card,body.has-card-bg .panel-card,body.has-card-bg .slip-chat-box,body.has-card-bg .modal-card{background-image:linear-gradient(color-mix(in srgb,var(--card-bg) 65%,transparent),color-mix(in srgb,var(--card-bg) 65%,transparent)),var(--shop-card);background-size:cover;background-position:center}body.has-bg::before{bottom:auto;height:100vh;height:100lvh}
+body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 55%,#fff),color-mix(in srgb,var(--accent) 20%,#fff))}body.has-tone:not(.has-bg) #welcomeScreen{background:var(--bg-grad)}body.has-tone .btn-primary{box-shadow:var(--shadow)}
 </style>
 </head>
 <body>
@@ -1407,8 +1408,21 @@ body.has-card-bg .topbar,body.has-card-bg .hero-card,body.has-card-bg .panel-car
         else document.body.style.removeProperty(v);
       }));
     }
+    // สีปุ่มคุมโทนทั้งร้าน จะได้ไม่มีสีชมพูเดิมค้าง
+    function applyTone() {
+      const c = /^#[0-9a-f]{6}$/i.test(config.btnColor || '') ? config.btnColor : '';
+      const mix = (pct) => `color-mix(in srgb, ${c} ${pct}%, var(--card-bg))`;
+      const body = document.body;
+      body.classList.toggle('has-tone', Boolean(c));
+      const tone = { '--chip-bg': mix(12), '--chip-text': c, '--bg-grad': `linear-gradient(155deg, ${mix(6)}, ${mix(18)})`, '--shadow': `0 12px 28px color-mix(in srgb, ${c} 16%, transparent)` };
+      if (!config.cardColor) tone['--soft-bg'] = mix(4);
+      if (!config.lineColor) tone['--border-col'] = mix(45);
+      Object.entries(tone).forEach(([k, v]) => { if (c) body.style.setProperty(k, v); else if (k !== '--soft-bg' && k !== '--border-col') body.style.removeProperty(k); });
+      document.documentElement.style.background = c ? `color-mix(in srgb, ${c} 12%, #fff)` : '';
+    }
     function applyLook() {
       applyColors();
+      applyTone();
       const body = document.body, css = (url) => `url("${String(url).replace(/["\\\n]/g, '')}")`;
       body.classList.toggle('has-bg', Boolean(config.bgUrl));
       if (config.bgUrl) body.style.setProperty('--shop-bg', css(config.bgUrl));
