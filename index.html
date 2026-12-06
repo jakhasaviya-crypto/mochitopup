@@ -782,7 +782,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       <div class="hero-banner"></div>
       <div class="hero-body">
         <div id="headerAvatar" class="hero-avatar">🎀</div>
-        <span class="badge-pill">♡ Official Top-Up Store • ร้านเติมเกมคิวท์ ♡</span>
+        <span class="badge-pill" id="storeTagline">เปิดเติมเกม 8:00-23:00</span>
         <h2 id="heroStoreTitle" class="hero-title">ZENPAI STORE</h2>
         <p id="heroStoreDesc" class="hero-desc">
           ยินดีต้อนรับสู่ร้านเติมเกมคิวท์พาสเทล เลือกเกม กรอก UID และเปิดห้องแชทส่งสลิปของเกมนั้นได้ทันทีค่ะ
@@ -795,6 +795,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
 <div id="settingsPanel" class="panel-card hidden">
 <form id="settingsForm"><strong>🏪 ข้อมูลร้าน</strong>
 <label style="display:block;margin-top:6px;">ชื่อร้าน<input id="set_storeName" class="field-input"></label>
+<label style="display:block;margin-top:6px;">ข้อความป้ายใต้โลโก้ (เช่น เวลาเปิดร้าน)<input id="set_tagline" class="field-input"></label>
 <label style="display:block;margin-top:6px;">ข้อความต้อนรับ<input id="set_welcomeMsg" class="field-input"></label>
 <label style="display:block;margin-top:6px;">ธนาคาร<input id="set_bankName" class="field-input"></label>
 <label style="display:block;margin-top:6px;">ชื่อบัญชี<input id="set_bankHolder" class="field-input"></label>
@@ -1027,6 +1028,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     const SUPABASE_KEY = 'sb_publishable_SJqLCA9VOcSeqD_r9ITWJg_LNJNYdbo';
     let config = {
       storeName: 'ZENPAI STORE',
+      tagline: 'เปิดเติมเกม 8:00-23:00',
       welcomeMsg: 'เลือกเกม กรอก UID แนบสลิป แล้วคุยกับร้านในห้องแชทของออเดอร์ได้เลยค่ะ',
       bankName: '', bankHolder: '', bankNo: '', walletName: '', walletNo: ''
     };
@@ -1453,6 +1455,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
       $('topBarStoreName').textContent = config.storeName;
       $('welcomeStoreHeading').textContent = document.title = config.storeName;
       $('heroStoreTitle').textContent = config.storeName;
+      $('storeTagline').textContent = config.tagline;
       $('heroStoreDesc').textContent = $('welcomeSubtitleText').textContent = config.welcomeMsg;
       ['bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'].forEach((k) => {
         $('pay' + k[0].toUpperCase() + k.slice(1)).textContent = config[k] || 'ยังไม่ได้ใส่';
@@ -1555,7 +1558,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
     }
 
     // ===== หลังบ้านแอดมิน =====
-    const FIELDS = ['storeName', 'welcomeMsg', 'bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'];
+    const FIELDS = ['storeName', 'tagline', 'welcomeMsg', 'bankName', 'bankHolder', 'bankNo', 'walletName', 'walletNo'];
     function showImages() {
       $('brandIcon').innerHTML = config.avatarUrl ? `<img src="${esc(config.avatarUrl)}" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;display:block;">` : '🌸';
       ['headerAvatar', 'welcomeMascot'].forEach((id) => {
@@ -1800,6 +1803,7 @@ body.has-tone .hero-banner{background:linear-gradient(120deg,color-mix(in srgb,v
         $('statusSelect').classList.remove('hidden');
         switchTab('orders');
         await startAdminPanel();
+        await loadGames();
       } else {
         loadJsQR();
         await loadGames();
